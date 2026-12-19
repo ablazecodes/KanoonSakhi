@@ -1,0 +1,563 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KanoonSakhi — Grounded Analysis &amp; Action Plan (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ef038d63893b1daa===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#FAF9F6',
+        'on-surface': '#1E2A4A',
+        'surface-container-low': '#FFFFFF',
+        'surface-container': '#F1F1EE',
+        'surface-container-high': '#E3E2E0',
+        'on-surface-variant': '#45464E',
+        'outline': '#76777F',
+        'outline-variant': '#C7C6C4',
+        'primary': '#1E2A4A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#0D1A39',
+        'accent': '#D96B43',
+        'on-accent': '#1A1C1A',
+        'accent-container': '#FFEDE8',
+        'on-accent-container': '#5C1900',
+        'verified': '#2A7B76',
+        'on-verified': '#FFFFFF',
+        'verified-container': '#E6F4F3',
+        'on-verified-container': '#003734',
+        'emergency': '#B91C1C',
+        'on-emergency': '#FFFFFF',
+        'emergency-container': '#FDF2F2',
+        'on-emergency-container': '#93000A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'vernacular': ['"Noto Sans Devanagari"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md-mobile': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'vernacular-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col pb-24">
+
+    <!-- Persistent Header -->
+    <header class="sticky top-0 z-30 bg-surface-container-low border-b border-outline-variant">
+      <div class="px-md py-sm flex flex-wrap items-center justify-between gap-sm">
+        <a href="#top" class="flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+          <span class="w-9 h-9 rounded bg-primary flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2.5L4.5 5.5V11.2C4.5 16.05 7.7 20.48 12 21.75C16.3 20.48 19.5 16.05 19.5 11.2V5.5L12 2.5Z" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"></path>
+              <path d="M12 6.5V16M8.5 9.5H15.5M7 13L8.5 9.5L10 13H7ZM14 13L15.5 9.5L17 13H14Z" stroke="#D96B43" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </span>
+          <span class="font-headline text-title-lg text-on-surface tracking-tight" data-design-text-token="title-lg">KanoonSakhi</span>
+        </a>
+
+        <!-- Segmented Language Selector Pill -->
+        <div class="relative">
+          <div role="group" aria-label="Select language" class="inline-flex items-center p-xs rounded-full bg-surface-container border border-outline-variant gap-xs">
+            <button type="button" data-lang="en" class="lang-btn min-h-[32px] px-sm rounded-full bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change whitespace-nowrap">
+              <span data-design-text-token="label-md">EN</span>
+            </button>
+            <button type="button" data-lang="hi" class="lang-btn min-h-[32px] px-sm rounded-full bg-transparent text-on-surface-variant hover:text-on-surface font-vernacular text-label-md transition-colors duration-state-change whitespace-nowrap">
+              <span data-design-text-token="label-md">हि</span>
+            </button>
+            <button type="button" data-lang="mr" class="lang-btn min-h-[32px] px-sm rounded-full bg-transparent text-on-surface-variant hover:text-on-surface font-vernacular text-label-md transition-colors duration-state-change whitespace-nowrap">
+              <span data-design-text-token="label-md">म</span>
+            </button>
+            <button type="button" id="more-lang-btn" aria-expanded="false" aria-controls="lang-dropdown" class="min-h-[32px] px-sm rounded-full bg-transparent text-on-surface hover:bg-surface-container-low font-label text-label-md transition-colors duration-state-change inline-flex items-center gap-xs whitespace-nowrap">
+              <span id="more-lang-label" data-design-text-token="label-md">More (88 languages ▾)</span>
+            </button>
+            <span id="auto-lang-badge" hidden class="inline-flex items-center px-sm py-xs rounded-full bg-verified-container text-on-verified-container font-vernacular text-label-sm whitespace-nowrap">
+              <span id="auto-lang-text" data-design-text-token="label-sm">📍 Auto: मराठी</span>
+            </span>
+          </div>
+
+          <!-- Searchable 88-Language Dropdown -->
+          <div id="lang-dropdown" hidden class="absolute right-0 mt-xs w-72 bg-surface-container-low border border-outline-variant rounded-md shadow-md p-sm z-40 flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-xs px-xs">
+              <span class="font-label text-label-sm text-verified" data-design-text-token="label-sm">Live + Transcribe 1 • 88 languages</span>
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Auto-detect</span>
+            </div>
+            <div class="relative">
+              <span class="material-symbols-outlined text-[16px] text-on-surface-variant absolute left-2.5 top-2.5" aria-hidden="true">search</span>
+              <input id="lang-search" type="text" placeholder="Search 88 languages..." class="w-full pl-8 pr-sm py-xs rounded-sm bg-surface border border-outline-variant font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+            </div>
+            <ul id="lang-list" role="listbox" class="max-h-48 overflow-y-auto divide-y divide-outline-variant/50 font-body text-body-md">
+              <li><button type="button" data-pick="Tamil (தமிழ்)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Tamil (தமிழ்)</button></li>
+              <li><button type="button" data-pick="Telugu (తెలుగు)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Telugu (తెలుగు)</button></li>
+              <li><button type="button" data-pick="Bengali (বাংলা)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Bengali (বাংলা)</button></li>
+              <li><button type="button" data-pick="Kannada (ಕನ್ನಡ)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Kannada (ಕನ್ನಡ)</button></li>
+              <li><button type="button" data-pick="Malayalam (മലയാളം)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Malayalam (മലയാളം)</button></li>
+              <li><button type="button" data-pick="Gujarati (ગુજરાતી)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Gujarati (ગુજરાતી)</button></li>
+              <li><button type="button" data-pick="Punjabi (ਪੰਜਾਬੀ)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Punjabi (ਪੰਜਾਬੀ)</button></li>
+              <li><button type="button" data-pick="Odia (ଓଡ଼ିଆ)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Odia (ଓଡ଼ିଆ)</button></li>
+              <li><button type="button" data-pick="Assamese (অসমীয়া)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Assamese (অসমীয়া)</button></li>
+              <li><button type="button" data-pick="Urdu (اردو)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Urdu (اردو)</button></li>
+              <li><button type="button" data-pick="Bhojpuri (भोजपुरी)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Bhojpuri (भोजपुरी)</button></li>
+              <li><button type="button" data-pick="Maithili (मैथिली)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Maithili (मैथिली)</button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline Safety Disclaimer Strip -->
+      <div role="region" aria-label="Legal disclaimer" data-component-id="banner-info" data-component-type="banner" data-component-variant="info" class="flex items-center justify-center gap-xs px-md py-xs bg-surface-container border-t border-outline-variant text-on-surface-variant">
+        <span class="material-symbols-outlined text-[15px] text-primary shrink-0" aria-hidden="true">info</span>
+        <p id="disclaimer-text" class="font-body text-label-md text-center" data-design-text-token="label-md">AI-assisted legal information, not formal legal representation.</p>
+      </div>
+    </header>
+
+    <!-- Subtle Non-Blocking Location Language Prompt (First Visit) -->
+    <div id="geo-lang-banner" role="status" aria-live="polite" class="bg-primary-container border-b border-outline-variant px-md py-xs">
+      <div class="flex flex-wrap items-center justify-between gap-xs">
+        <div class="flex items-center gap-xs min-w-0">
+          <span class="material-symbols-outlined text-[16px] text-primary shrink-0" aria-hidden="true">location_on</span>
+          <p class="font-body text-label-md text-on-primary-container" data-design-text-token="label-md">Detect your location to automatically switch to your regional language?</p>
+        </div>
+        <div class="flex items-center gap-xs shrink-0">
+          <button type="button" id="geo-allow-btn" class="min-h-[32px] px-sm py-xs rounded-full bg-primary text-on-primary font-label text-label-sm hover:opacity-90 whitespace-nowrap">
+            <span data-design-text-token="label-sm">Allow</span>
+          </button>
+          <button type="button" id="geo-keep-btn" class="min-h-[32px] px-sm py-xs rounded-full bg-surface-container-low border border-outline-variant text-on-surface font-label text-label-sm hover:bg-surface-container whitespace-nowrap">
+            <span data-design-text-token="label-sm">Keep English</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visible Emergency Distress Banner -->
+    <div role="region" aria-label="Emergency distress support" data-component-id="banner-with-action" data-component-type="banner" data-component-variant="error" class="mx-md mt-md p-md bg-emergency-container border border-emergency rounded flex flex-col gap-sm">
+      <div class="flex items-start gap-sm">
+        <span class="material-symbols-outlined text-[20px] text-emergency shrink-0 mt-0.5" aria-hidden="true">emergency</span>
+        <div>
+          <h2 class="font-title text-label-lg text-emergency" data-design-text-token="label-lg">Urgent Safety &amp; Distress Support</h2>
+          <p class="font-body text-label-md text-on-emergency-container" data-design-text-token="label-md">Harassment or retaliation detected. Tap a helpline for immediate free assistance.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-xs">
+        <a href="tel:112" class="inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded-full bg-emergency text-on-emergency font-label text-label-md">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">call</span>
+          <span data-design-text-token="label-md">112 Emergency</span>
+        </a>
+        <a href="tel:181" class="inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded-full bg-surface-container-low border border-emergency text-emergency font-label text-label-md">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">call</span>
+          <span data-design-text-token="label-md">181 Women Helpline</span>
+        </a>
+        <a href="tel:7827170170" class="inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded-full bg-surface-container-low border border-emergency text-emergency font-label text-label-md">
+          <span class="material-symbols-outlined text-[14px]" aria-hidden="true">call</span>
+          <span data-design-text-token="label-md">NCW</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-md py-lg flex flex-col gap-lg">
+
+      <!-- Progress & Grounded Badge -->
+      <section class="flex flex-col gap-md">
+        <nav aria-label="Case progress" class="grid grid-cols-3 gap-xs bg-surface-container p-xs rounded border border-outline-variant">
+          <div class="flex items-center gap-xs px-sm py-xs rounded-sm text-on-surface-variant min-w-0">
+            <span class="w-5 h-5 rounded-full bg-verified text-on-verified font-label text-label-sm flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[13px]" aria-hidden="true">check</span>
+            </span>
+            <span class="font-label text-label-sm leading-tight truncate" data-design-text-token="label-sm">Speak or Upload</span>
+          </div>
+          <div class="flex items-center gap-xs px-sm py-xs rounded-sm bg-primary text-on-primary min-w-0">
+            <span class="w-5 h-5 rounded-full bg-accent text-on-accent font-label text-label-sm flex items-center justify-center shrink-0 tabular-nums">2</span>
+            <span class="font-label text-label-sm leading-tight truncate" data-design-text-token="label-sm">Understand &amp; Structure</span>
+          </div>
+          <div class="flex items-center gap-xs px-sm py-xs rounded-sm bg-primary-container text-on-primary-container min-w-0">
+            <span class="w-5 h-5 rounded-full bg-primary text-on-primary font-label text-label-sm flex items-center justify-center shrink-0 tabular-nums">3</span>
+            <span class="font-label text-label-sm leading-tight truncate" data-design-text-token="label-sm">One-Tap Action</span>
+          </div>
+        </nav>
+
+        <div class="flex flex-col gap-xs">
+          <h1 id="page-title" class="font-headline text-headline-md-mobile text-on-surface" data-design-text-token="headline-md-mobile">Your Legal Action Plan</h1>
+          <div data-component-id="badge-verified" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-start gap-xs px-md py-sm rounded bg-verified-container text-on-verified-container border border-verified/20">
+            <span class="material-symbols-outlined text-[18px] text-verified shrink-0 mt-0.5" aria-hidden="true">verified</span>
+            <span class="font-label text-label-md leading-snug" data-design-text-token="label-md">Grounded in: POSH Act (2013) • Payment of Wages Act (2019) • Maternity Benefit Act (2017)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 1: Plain-Language Rights Summary -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-low border border-outline-variant rounded-md p-lg shadow-sm flex flex-col gap-md">
+        <header class="flex items-center justify-between gap-sm">
+          <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">1. Plain-Language Rights Summary</h2>
+          <span class="material-symbols-outlined text-[22px] text-verified" aria-hidden="true">gavel</span>
+        </header>
+        <ul id="rights-list" class="flex flex-col gap-sm font-body text-body-md text-on-surface list-disc pl-5">
+          <li data-design-text-token="body-md">Your employer or platform cannot withhold ₹14,500 in earned payouts for shifts already completed.</li>
+          <li data-design-text-token="body-md">Late-night intimidating messages and threats to cut shifts constitute workplace harassment and retaliation.</li>
+          <li data-design-text-token="body-md">You have a legal right to file a written complaint within 3 months of the incident without fear of termination.</li>
+        </ul>
+        <div class="flex flex-wrap gap-xs pt-xs">
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-verified-container text-on-verified-container font-label text-label-sm">POSH Act, 2013 (Sec. 9)</span>
+          <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-verified-container text-on-verified-container font-label text-label-sm">Payment of Wages Act, 2019</span>
+        </div>
+      </article>
+
+      <!-- Card 2: Evidence Checklist -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-low border border-outline-variant rounded-md p-lg shadow-sm flex flex-col gap-md">
+        <header class="flex items-center justify-between gap-sm">
+          <div>
+            <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">2. Evidence Checklist</h2>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Preserve these items before escalating</p>
+          </div>
+          <span class="font-label text-label-md text-verified tabular-nums" id="check-count">2 / 4 saved</span>
+        </header>
+        <div class="flex flex-col gap-sm">
+          <label class="flex items-center gap-sm p-sm rounded bg-surface-container border border-outline-variant cursor-pointer min-h-[44px]">
+            <input type="checkbox" checked class="evidence-chk w-5 h-5 rounded-sm text-primary focus:ring-primary border-outline-variant">
+            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Timestamped WhatsApp chats &amp; call logs</span>
+          </label>
+          <label class="flex items-center gap-sm p-sm rounded bg-surface-container border border-outline-variant cursor-pointer min-h-[44px]">
+            <input type="checkbox" checked class="evidence-chk w-5 h-5 rounded-sm text-primary focus:ring-primary border-outline-variant">
+            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Salary slips / UPI payout &amp; bank statements</span>
+          </label>
+          <label class="flex items-center gap-sm p-sm rounded bg-surface-container border border-outline-variant cursor-pointer min-h-[44px]">
+            <input type="checkbox" class="evidence-chk w-5 h-5 rounded-sm text-primary focus:ring-primary border-outline-variant">
+            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Written notice emails or shift-cut screenshots</span>
+          </label>
+          <label class="flex items-center gap-sm p-sm rounded bg-surface-container border border-outline-variant cursor-pointer min-h-[44px]">
+            <input type="checkbox" class="evidence-chk w-5 h-5 rounded-sm text-primary focus:ring-primary border-outline-variant">
+            <span class="font-body text-body-md text-on-surface" data-design-text-token="body-md">Witness names or co-worker confirmations</span>
+          </label>
+        </div>
+      </article>
+
+      <!-- Card 3: Escalation Path -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-low border border-outline-variant rounded-md p-lg shadow-sm flex flex-col gap-md">
+        <header>
+          <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">3. Escalation Path</h2>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Exact sequence for fastest resolution</p>
+        </header>
+        <ol class="flex flex-col gap-md">
+          <li class="flex items-start gap-sm">
+            <span class="w-7 h-7 rounded-full bg-primary text-on-primary font-label text-label-md flex items-center justify-center shrink-0 tabular-nums">1</span>
+            <div class="flex-1 pb-sm border-b border-outline-variant">
+              <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Internal Complaints Committee (ICC) / HR</p>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Send the bilingual written notice below within 48 hours and request written acknowledgment.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-sm">
+            <span class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container font-label text-label-md flex items-center justify-center shrink-0 tabular-nums">2</span>
+            <div class="flex-1 pb-sm border-b border-outline-variant">
+              <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Labour Commissioner / District Officer</p>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">If wages remain unpaid after 7 days or no ICC exists (gig/small team), file at the Local Committee.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-sm">
+            <span class="w-7 h-7 rounded-full bg-surface-container text-on-surface-variant font-label text-label-md flex items-center justify-center shrink-0 tabular-nums">3</span>
+            <div class="flex-1">
+              <p class="font-title text-title-md text-on-surface" data-design-text-token="title-md">SHe-Box Portal &amp; State Women&#39;s Commission</p>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Attach your Incident Log PDF for formal government tracking.</p>
+            </div>
+          </li>
+        </ol>
+      </article>
+
+      <!-- Card 4: Action Outputs (Tabbed) -->
+      <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-low border border-outline-variant rounded-md p-lg shadow-sm flex flex-col gap-md">
+        <header>
+          <h2 class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">4. Action Outputs</h2>
+        </header>
+
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="w-full">
+          <div role="tablist" aria-label="Action outputs" class="grid grid-cols-2 p-xs rounded bg-surface-container border border-outline-variant gap-xs mb-md">
+            <button role="tab" id="tab-log" aria-selected="true" aria-controls="panel-log" tabindex="0" class="output-tab min-h-[40px] px-sm py-xs rounded-sm bg-surface-container-low text-on-surface shadow-sm font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Incident Log</span>
+            </button>
+            <button role="tab" id="tab-letter" aria-selected="false" aria-controls="panel-letter" tabindex="-1" class="output-tab min-h-[40px] px-sm py-xs rounded-sm bg-transparent text-on-surface-variant font-label text-label-md transition-colors duration-state-change">
+              <span data-design-text-token="label-md">Formal Draft Letter</span>
+            </button>
+          </div>
+
+          <!-- Tab A: Timestamped Incident Log -->
+          <div role="tabpanel" id="panel-log" aria-labelledby="tab-log" tabindex="0" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant text-on-surface-variant">
+                  <th class="py-sm pr-sm font-label text-label-md">Date / Time</th>
+                  <th class="py-sm pr-sm font-label text-label-md">Event</th>
+                  <th class="py-sm font-label text-label-md">Source</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline-variant font-body text-body-md">
+                <tr>
+                  <td class="py-sm pr-sm text-on-surface-variant tabular-nums whitespace-nowrap align-top">12 Dec, 22:40</td>
+                  <td class="py-sm pr-sm text-on-surface align-top">Supervisor sent intimidating late-night message regarding shift allocation.</td>
+                  <td class="py-sm align-top"><span class="inline-block px-sm py-0.5 rounded-full bg-verified-container text-on-verified-container font-label text-label-sm">WhatsApp</span></td>
+                </tr>
+                <tr>
+                  <td class="py-sm pr-sm text-on-surface-variant tabular-nums whitespace-nowrap align-top">15 Dec, 11:15</td>
+                  <td class="py-sm pr-sm text-on-surface align-top">₹14,500 monthly payout withheld without written explanation.</td>
+                  <td class="py-sm align-top"><span class="inline-block px-sm py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Voice Note</span></td>
+                </tr>
+                <tr>
+                  <td class="py-sm pr-sm text-on-surface-variant tabular-nums whitespace-nowrap align-top">17 Dec, 09:00</td>
+                  <td class="py-sm pr-sm text-on-surface align-top">Access to peak-hour delivery slots restricted after verbal query.</td>
+                  <td class="py-sm align-top"><span class="inline-block px-sm py-0.5 rounded-full bg-verified-container text-on-verified-container font-label text-label-sm">App Log</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Tab B: Bilingual Formal Draft Letter -->
+          <div role="tabpanel" id="panel-letter" aria-labelledby="tab-letter" tabindex="0" hidden class="flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-md text-on-surface-variant">Letter Language:</span>
+              <div class="inline-flex p-xs rounded-full bg-surface-container border border-outline-variant gap-xs">
+                <button type="button" data-letter-lang="en" class="letter-lang-btn px-sm py-xs rounded-full bg-primary text-on-primary font-label text-label-sm">English</button>
+                <button type="button" data-letter-lang="hi" class="letter-lang-btn px-sm py-xs rounded-full bg-transparent text-on-surface-variant font-vernacular text-label-sm">हिन्दी</button>
+              </div>
+            </div>
+            <div id="letter-body" class="p-md rounded bg-surface border border-outline-variant font-body text-body-md text-on-surface space-y-sm">
+              <p class="font-title text-title-md">To: The Presiding Officer (ICC) / HR Head</p>
+              <p>Subject: Formal Complaint regarding Withheld Wages (₹14,500) &amp; Workplace Harassment under POSH Act, 2013</p>
+              <p>I am writing to formally record the withholding of my earned payout of ₹14,500 for completed shifts and retaliatory shift reductions following inappropriate late-night messages on 12 Dec. Kindly acknowledge receipt within 48 hours and initiate inquiry.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <!-- Floating Bottom Export Bar (Step 3) -->
+    <footer class="fixed bottom-0 inset-x-0 z-30 bg-surface-container-low border-t border-outline-variant px-md py-sm shadow-sm">
+      <div class="flex items-center justify-between gap-xs">
+        <button id="btn-pdf" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="flex-1 inline-flex items-center justify-center gap-xs min-h-[44px] px-md py-sm rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+          <span data-design-text-token="label-md">Download PDF</span>
+        </button>
+        <button id="btn-copy" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-md py-sm rounded bg-surface-container-low border border-outline-variant text-on-surface font-label text-label-md hover:bg-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+          <span id="copy-label" data-design-text-token="label-md">Copy Text</span>
+        </button>
+        <button id="btn-new" data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="inline-flex items-center justify-center min-h-[44px] px-sm py-sm rounded bg-transparent text-on-surface-variant font-label text-label-md hover:bg-surface-container">
+          <span data-design-text-token="label-md">New Case</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll('.output-tab');
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => {
+            t.setAttribute('aria-selected', 'false');
+            t.setAttribute('tabindex', '-1');
+            t.classList.remove('bg-surface-container-low', 'text-on-surface', 'shadow-sm');
+            t.classList.add('bg-transparent', 'text-on-surface-variant');
+            document.getElementById(t.getAttribute('aria-controls')).hidden = true;
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.setAttribute('tabindex', '0');
+          tab.classList.add('bg-surface-container-low', 'text-on-surface', 'shadow-sm');
+          tab.classList.remove('bg-transparent', 'text-on-surface-variant');
+          document.getElementById(tab.getAttribute('aria-controls')).hidden = false;
+        });
+      });
+
+      const letterCopy = {
+        en: '<p class="font-title text-title-md">To: The Presiding Officer (ICC) / HR Head</p><p>Subject: Formal Complaint regarding Withheld Wages (₹14,500) &amp; Workplace Harassment under POSH Act, 2013</p><p>I am writing to formally record the withholding of my earned payout of ₹14,500 for completed shifts and retaliatory shift reductions following inappropriate late-night messages on 12 Dec. Kindly acknowledge receipt within 48 hours and initiate inquiry.</p>',
+        hi: '<p class="font-title text-title-md font-vernacular">सेवा में: पीठासीन अधिकारी (ICC) / एचआर प्रमुख</p><p class="font-vernacular">विषय: रोके गए वेतन (₹14,500) और POSH अधिनियम, 2013 के तहत कार्यस्थल उत्पीड़न की औपचारिक शिकायत</p><p class="font-vernacular">मैं 12 दिसंबर की रात के अनुचित संदेशों और उसके बाद मेरी शिफ्ट में कटौती तथा ₹14,500 के बकाया भुगतान को रोके जाने की औपचारिक शिकायत दर्ज कर रही हूँ। कृपया 48 घंटों में पावती दें।</p>'
+      };
+
+      document.querySelectorAll('.letter-lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.letter-lang-btn').forEach(b => {
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('bg-transparent', 'text-on-surface-variant');
+          });
+          btn.classList.add('bg-primary', 'text-on-primary');
+          btn.classList.remove('bg-transparent', 'text-on-surface-variant');
+          document.getElementById('letter-body').innerHTML = letterCopy[btn.dataset.letterLang];
+        });
+      });
+
+      document.querySelectorAll('.evidence-chk').forEach(chk => {
+        chk.addEventListener('change', () => {
+          const total = document.querySelectorAll('.evidence-chk').length;
+          const checked = document.querySelectorAll('.evidence-chk:checked').length;
+          document.getElementById('check-count').textContent = checked + ' / ' + total + ' saved';
+        });
+      });
+
+      document.getElementById('btn-copy').addEventListener('click', () => {
+        document.getElementById('copy-label').textContent = 'Copied!';
+        setTimeout(() => { document.getElementById('copy-label').textContent = 'Copy Text'; }, 1800);
+      });
+
+      const moreLangBtn = document.getElementById('more-lang-btn');
+      const moreLangLabel = document.getElementById('more-lang-label');
+      const langDropdown = document.getElementById('lang-dropdown');
+      const langSearch = document.getElementById('lang-search');
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.lang-btn').forEach(b => {
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('bg-transparent', 'text-on-surface-variant');
+          });
+          btn.classList.add('bg-primary', 'text-on-primary');
+          btn.classList.remove('bg-transparent', 'text-on-surface-variant');
+          moreLangLabel.textContent = 'More (88 languages ▾)';
+          moreLangBtn.classList.remove('bg-primary', 'text-on-primary');
+          moreLangBtn.classList.add('bg-transparent', 'text-on-surface');
+          langDropdown.hidden = true;
+          moreLangBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      moreLangBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !langDropdown.hidden;
+        langDropdown.hidden = isOpen;
+        moreLangBtn.setAttribute('aria-expanded', String(!isOpen));
+        if (!isOpen) langSearch.focus();
+      });
+
+      langSearch.addEventListener('input', () => {
+        const q = langSearch.value.trim().toLowerCase();
+        document.querySelectorAll('#lang-list li').forEach(li => {
+          li.hidden = q && !li.textContent.toLowerCase().includes(q);
+        });
+      });
+
+      document.querySelectorAll('.lang-pick').forEach(pick => {
+        pick.addEventListener('click', () => {
+          document.querySelectorAll('.lang-btn').forEach(b => {
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('bg-transparent', 'text-on-surface-variant');
+          });
+          moreLangLabel.textContent = pick.dataset.pick.split(' ')[0] + ' ▾';
+          moreLangBtn.classList.add('bg-primary', 'text-on-primary');
+          moreLangBtn.classList.remove('bg-transparent', 'text-on-surface');
+          langDropdown.hidden = true;
+          moreLangBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!langDropdown.hidden && !langDropdown.contains(e.target) && e.target !== moreLangBtn) {
+          langDropdown.hidden = true;
+          moreLangBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      const geoBanner = document.getElementById('geo-lang-banner');
+      const autoLangBadge = document.getElementById('auto-lang-badge');
+      const autoLangText = document.getElementById('auto-lang-text');
+
+      document.querySelectorAll('.lang-btn, .lang-pick').forEach(el => {
+        el.addEventListener('click', () => { autoLangBadge.hidden = true; });
+      });
+
+      function applyRegionLang(code, autoLabel) {
+        const targetBtn = document.querySelector('.lang-btn[data-lang="' + code + '"]');
+        if (targetBtn) {
+          targetBtn.click();
+        } else {
+          const pickBtn = Array.from(document.querySelectorAll('.lang-pick')).find(p => p.dataset.pick.toLowerCase().startsWith(code));
+          if (pickBtn) pickBtn.click();
+        }
+        autoLangText.textContent = '📍 Auto: ' + autoLabel;
+        autoLangBadge.hidden = false;
+      }
+
+      document.getElementById('geo-keep-btn').addEventListener('click', () => {
+        geoBanner.hidden = true;
+      });
+
+      document.getElementById('geo-allow-btn').addEventListener('click', () => {
+        geoBanner.hidden = true;
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const { latitude: lat, longitude: lng } = pos.coords;
+            if (lat >= 8 && lat <= 13.5 && lng >= 76 && lng <= 80.5) {
+              applyRegionLang('tamil', 'தமிழ்');
+            } else if (lat >= 21.5 && lat <= 27.5 && lng >= 85.8 && lng <= 89.9) {
+              applyRegionLang('bengali', 'বাংলা');
+            } else if (lat >= 24 && lat <= 31 && lng >= 74 && lng <= 85) {
+              applyRegionLang('hi', 'हिन्दी');
+            } else {
+              applyRegionLang('mr', 'मराठी');
+            }
+          },
+          () => {
+            // Permission denied or unavailable: default cleanly to English (EN) with no error popup
+          },
+          { timeout: 5000 }
+        );
+      });
+    })();
+  </script>
+
+
+</body></html>

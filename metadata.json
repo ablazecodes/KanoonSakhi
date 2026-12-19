@@ -1,0 +1,6 @@
+{
+  "name": "KanoonSakhi",
+  "description": "AI-assisted workplace legal information and action plan generator for India. Speak in 88 languages or upload evidence to get rights summaries, checklists, escalation paths, and formal draft letters.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

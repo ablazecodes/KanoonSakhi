@@ -1,0 +1,587 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KanoonSakhi — Frictionless Intake (Laptop 1440px)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="ef038d63893b1daa===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#FAF9F6',
+        'on-surface': '#1E2A4A',
+        'surface-container-low': '#FFFFFF',
+        'surface-container': '#F1F1EE',
+        'surface-container-high': '#E3E2E0',
+        'on-surface-variant': '#45464E',
+        'outline': '#76777F',
+        'outline-variant': '#C7C6C4',
+        'primary': '#1E2A4A',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#0D1A39',
+        'accent': '#D96B43',
+        'on-accent': '#1A1C1A',
+        'accent-container': '#FFEDE8',
+        'on-accent-container': '#5C1900',
+        'verified': '#2A7B76',
+        'on-verified': '#FFFFFF',
+        'verified-container': '#E6F4F3',
+        'on-verified-container': '#003734',
+        'emergency': '#B91C1C',
+        'on-emergency': '#FFFFFF',
+        'emergency-container': '#FDF2F2',
+        'on-emergency-container': '#93000A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'vernacular': ['"Noto Sans Devanagari"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['26px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md-mobile': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'vernacular-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar { transform-origin: center; }
+    .recording .wave-bar { animation: wavePulse 0.9s ease-in-out infinite; }
+    @keyframes micRing {
+      0% { transform: scale(1); opacity: 0.45; }
+      100% { transform: scale(1.38); opacity: 0; }
+    }
+    .mic-pulse-ring { animation: micRing 2s ease-out infinite; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- Persistent Header -->
+    <header class="sticky top-0 z-30 bg-surface-container-low border-b border-outline-variant">
+      <div class="max-w-5xl mx-auto px-md md:px-xl py-sm md:py-md flex flex-wrap items-center justify-between gap-sm md:gap-md">
+        <a href="#top" class="flex items-center gap-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm min-w-0">
+          <span class="w-9 h-9 md:w-10 md:h-10 rounded bg-primary flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2.5L4.5 5.5V11.2C4.5 16.05 7.7 20.48 12 21.75C16.3 20.48 19.5 16.05 19.5 11.2V5.5L12 2.5Z" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"></path>
+              <path d="M12 6.5V16M8.5 9.5H15.5M7 13L8.5 9.5L10 13H7ZM14 13L15.5 9.5L17 13H14Z" stroke="#D96B43" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </span>
+          <span class="font-headline text-title-lg text-on-surface tracking-tight" data-design-text-token="title-lg">KanoonSakhi</span>
+        </a>
+
+        <!-- Segmented Language Selector Pill -->
+        <div class="relative shrink-0">
+          <div role="group" aria-label="Select language" class="inline-flex items-center p-xs rounded-full bg-surface-container border border-outline-variant gap-xs">
+            <button type="button" data-lang="en" class="lang-btn min-h-[32px] md:min-h-[36px] px-sm md:px-md rounded-full bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change whitespace-nowrap">
+              <span data-design-text-token="label-md">EN</span>
+            </button>
+            <button type="button" data-lang="hi" class="lang-btn min-h-[32px] md:min-h-[36px] px-sm md:px-md rounded-full bg-transparent text-on-surface-variant hover:text-on-surface font-vernacular text-label-md transition-colors duration-state-change whitespace-nowrap">
+              <span data-design-text-token="label-md">हि</span>
+            </button>
+            <button type="button" data-lang="mr" class="lang-btn min-h-[32px] md:min-h-[36px] px-sm md:px-md rounded-full bg-transparent text-on-surface-variant hover:text-on-surface font-vernacular text-label-md transition-colors duration-state-change whitespace-nowrap">
+              <span data-design-text-token="label-md">म</span>
+            </button>
+            <button type="button" id="more-lang-btn" aria-expanded="false" aria-controls="lang-dropdown" class="min-h-[32px] md:min-h-[36px] px-sm md:px-md rounded-full bg-transparent text-on-surface hover:bg-surface-container-low font-label text-label-md transition-colors duration-state-change inline-flex items-center gap-xs whitespace-nowrap">
+              <span id="more-lang-label" data-design-text-token="label-md">More (88 languages ▾)</span>
+            </button>
+            <span id="auto-lang-badge" hidden class="inline-flex items-center px-sm py-xs rounded-full bg-verified-container text-on-verified-container font-vernacular text-label-sm whitespace-nowrap">
+              <span id="auto-lang-text" data-design-text-token="label-sm">📍 Auto: मराठी</span>
+            </span>
+          </div>
+
+          <!-- Searchable 88-Language Dropdown -->
+          <div id="lang-dropdown" hidden class="absolute right-0 mt-xs w-72 bg-surface-container-low border border-outline-variant rounded-md shadow-md p-sm z-40 flex flex-col gap-sm">
+            <div class="flex items-center justify-between gap-xs px-xs">
+              <span class="font-label text-label-sm text-verified" data-design-text-token="label-sm">Live + Transcribe 1 • 88 languages</span>
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Auto-detect</span>
+            </div>
+            <div class="relative">
+              <span class="material-symbols-outlined text-[16px] text-on-surface-variant absolute left-2.5 top-2.5" aria-hidden="true">search</span>
+              <input id="lang-search" type="text" placeholder="Search 88 languages..." class="w-full pl-8 pr-sm py-xs rounded-sm bg-surface border border-outline-variant font-body text-body-md text-on-surface focus:border-primary focus:ring-primary">
+            </div>
+            <ul id="lang-list" role="listbox" class="max-h-48 overflow-y-auto divide-y divide-outline-variant/50 font-body text-body-md">
+              <li><button type="button" data-pick="Tamil (தமிழ்)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Tamil (தமிழ்)</button></li>
+              <li><button type="button" data-pick="Telugu (తెలుగు)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Telugu (తెలుగు)</button></li>
+              <li><button type="button" data-pick="Bengali (বাংলা)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Bengali (বাংলা)</button></li>
+              <li><button type="button" data-pick="Kannada (ಕನ್ನಡ)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Kannada (ಕನ್ನಡ)</button></li>
+              <li><button type="button" data-pick="Malayalam (മലയാളം)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Malayalam (മലയാളം)</button></li>
+              <li><button type="button" data-pick="Gujarati (ગુજરાતી)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Gujarati (ગુજરાતી)</button></li>
+              <li><button type="button" data-pick="Punjabi (ਪੰਜਾਬੀ)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Punjabi (ਪੰਜਾਬੀ)</button></li>
+              <li><button type="button" data-pick="Odia (ଓଡ଼ିଆ)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Odia (ଓଡ଼ିଆ)</button></li>
+              <li><button type="button" data-pick="Assamese (অসমীয়া)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Assamese (অসমীয়া)</button></li>
+              <li><button type="button" data-pick="Urdu (اردو)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Urdu (اردو)</button></li>
+              <li><button type="button" data-pick="Bhojpuri (भोजपुरी)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Bhojpuri (भोजपुरी)</button></li>
+              <li><button type="button" data-pick="Maithili (मैथिली)" class="lang-pick w-full text-left px-sm py-xs hover:bg-primary-container rounded-sm">Maithili (मैथिली)</button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline Safety Disclaimer Strip -->
+      <div role="region" aria-label="Legal disclaimer" data-component-id="banner-info" data-component-type="banner" data-component-variant="info" class="flex items-center justify-center gap-sm px-md md:px-xl py-sm bg-surface-container border-t border-outline-variant text-on-surface-variant">
+        <span class="material-symbols-outlined text-[16px] text-primary shrink-0" aria-hidden="true">info</span>
+        <p id="disclaimer-text" class="font-body text-label-md text-center" data-design-text-token="label-md">AI-assisted legal information, not formal legal representation.</p>
+      </div>
+    </header>
+
+    <!-- Subtle Non-Blocking Location Language Prompt (First Visit) -->
+    <div id="geo-lang-banner" role="status" aria-live="polite" class="bg-primary-container border-b border-outline-variant px-md md:px-xl py-xs">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-sm">
+        <div class="flex items-center gap-xs min-w-0">
+          <span class="material-symbols-outlined text-[16px] text-primary shrink-0" aria-hidden="true">location_on</span>
+          <p class="font-body text-label-md text-on-primary-container" data-design-text-token="label-md">Detect your location to automatically switch to your regional language?</p>
+        </div>
+        <div class="flex items-center gap-xs shrink-0">
+          <button type="button" id="geo-allow-btn" class="min-h-[32px] px-md py-xs rounded-full bg-primary text-on-primary font-label text-label-sm hover:opacity-90 whitespace-nowrap">
+            <span data-design-text-token="label-sm">Allow</span>
+          </button>
+          <button type="button" id="geo-keep-btn" class="min-h-[32px] px-md py-xs rounded-full bg-surface-container-low border border-outline-variant text-on-surface font-label text-label-sm hover:bg-surface-container whitespace-nowrap">
+            <span data-design-text-token="label-sm">Keep English</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Conditional Emergency Distress Banner -->
+    <div id="distress-banner" hidden class="max-w-5xl w-full mx-auto px-md md:px-xl mt-lg">
+      <div role="region" aria-label="Emergency distress support" data-component-id="banner-with-action" data-component-type="banner" data-component-variant="error" class="p-md bg-emergency-container border border-emergency rounded flex flex-col md:flex-row md:items-center justify-between gap-md">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-[22px] text-emergency shrink-0" aria-hidden="true">emergency</span>
+          <div>
+            <h2 class="font-title text-label-lg text-emergency" data-design-text-token="label-lg">Immediate Safety Support</h2>
+            <p class="font-body text-label-md text-on-emergency-container" data-design-text-token="label-md">If you feel unsafe right now, tap a helpline for immediate free support.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-sm">
+          <a href="tel:112" class="inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded-full bg-emergency text-on-emergency font-label text-label-md">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">call</span>
+            <span data-design-text-token="label-md">112 Emergency</span>
+          </a>
+          <a href="tel:181" class="inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded-full bg-surface-container-low border border-emergency text-emergency font-label text-label-md">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">call</span>
+            <span data-design-text-token="label-md">181 Women Helpline</span>
+          </a>
+          <a href="tel:7827170170" class="inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded-full bg-surface-container-low border border-emergency text-emergency font-label text-label-md">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">call</span>
+            <span data-design-text-token="label-md">NCW</span>
+          </a>
+          <button type="button" id="close-distress" aria-label="Dismiss emergency banner" class="text-emergency p-xs">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-xl py-2xl flex flex-col gap-xl">
+
+      <!-- Hero & 3-Step Progress -->
+      <section class="flex flex-col items-center text-center gap-lg">
+        <h1 id="hero-title" class="font-display text-display-lg text-on-surface max-w-2xl text-balance" data-design-text-token="display-lg">
+          From workplace confusion to clear legal action in 3 steps
+        </h1>
+
+        <nav aria-label="Case progress" class="w-full max-w-3xl grid grid-cols-3 gap-sm bg-surface-container p-xs rounded border border-outline-variant">
+          <div class="flex items-center justify-center gap-sm px-md py-sm rounded-sm bg-primary text-on-primary">
+            <span class="w-6 h-6 rounded-full bg-accent text-on-accent font-label text-label-md flex items-center justify-center shrink-0 tabular-nums">1</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Speak or Upload</span>
+          </div>
+          <div class="flex items-center justify-center gap-sm px-md py-sm rounded-sm text-on-surface-variant">
+            <span class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-md flex items-center justify-center shrink-0 tabular-nums">2</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Understand &amp; Structure</span>
+          </div>
+          <div class="flex items-center justify-center gap-sm px-md py-sm rounded-sm text-on-surface-variant">
+            <span class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-md flex items-center justify-center shrink-0 tabular-nums">3</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">One-Tap Action</span>
+          </div>
+        </nav>
+      </section>
+
+      <!-- Side-by-Side Intake Cards -->
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch">
+
+        <!-- Card 1: Voice Intake Card -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-low border border-outline-variant rounded-md p-xl shadow-sm flex flex-col items-center text-center justify-between gap-lg">
+          <header class="flex flex-col gap-xs">
+            <h2 id="voice-title" class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Voice Intake</h2>
+            <p id="voice-subtitle" class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Speak naturally in any of 88 languages (auto-detected) — Hindi, Marathi, Hinglish, Tamil, Telugu, Bengali &amp; more.</p>
+          </header>
+
+          <!-- Large Animated Microphone Button -->
+          <div class="relative flex items-center justify-center my-sm">
+            <span class="mic-pulse-ring absolute w-28 h-28 rounded-full bg-accent pointer-events-none" aria-hidden="true"></span>
+            <button id="mic-btn" type="button" aria-label="Start or stop voice recording" class="relative z-10 w-28 h-28 rounded-full bg-accent text-on-accent flex items-center justify-center shadow-sm hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-transform duration-state-change active:scale-95">
+              <span id="mic-icon" class="material-symbols-outlined text-[42px]" aria-hidden="true">mic</span>
+            </button>
+          </div>
+
+          <!-- Live Waveform Visualizer + Recording Timer -->
+          <div id="waveform-box" class="w-full flex items-center justify-between gap-md px-md py-sm rounded bg-surface-container border border-outline-variant">
+            <div class="flex items-center gap-1 h-6" aria-hidden="true">
+              <span class="wave-bar w-1 h-3 rounded-full bg-accent" style="animation-delay:0.0s"></span>
+              <span class="wave-bar w-1 h-5 rounded-full bg-accent" style="animation-delay:0.15s"></span>
+              <span class="wave-bar w-1 h-4 rounded-full bg-accent" style="animation-delay:0.3s"></span>
+              <span class="wave-bar w-1 h-6 rounded-full bg-accent" style="animation-delay:0.45s"></span>
+              <span class="wave-bar w-1 h-3 rounded-full bg-accent" style="animation-delay:0.2s"></span>
+              <span class="wave-bar w-1 h-5 rounded-full bg-accent" style="animation-delay:0.35s"></span>
+              <span class="wave-bar w-1 h-4 rounded-full bg-accent" style="animation-delay:0.5s"></span>
+              <span class="wave-bar w-1 h-3 rounded-full bg-accent" style="animation-delay:0.1s"></span>
+            </div>
+            <span id="rec-status" class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Tap mic to speak</span>
+            <span id="rec-timer" class="font-label text-label-md text-on-surface tabular-nums" data-design-text-token="label-md">00:00</span>
+          </div>
+
+          <div id="transcript-box" hidden class="w-full text-left p-md rounded bg-primary-container border border-primary/20">
+            <p class="font-label text-label-md text-on-primary-container mb-xs" data-design-text-token="label-md">Captured Voice Note:</p>
+            <p id="transcript-text" class="font-body text-body-md text-on-primary-container" data-design-text-token="body-md"></p>
+          </div>
+
+          <div class="w-full flex flex-col gap-xs text-left">
+            <span class="font-label text-label-md text-on-surface-variant" data-design-text-token="label-md">Quick example prompts:</span>
+            <div class="flex flex-wrap gap-xs">
+              <button type="button" data-prompt="wages" class="prompt-chip min-h-[36px] px-md py-xs rounded-full bg-surface-container border border-outline-variant text-on-surface font-label text-label-md hover:border-primary hover:bg-primary-container transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Unpaid wages</span>
+              </button>
+              <button type="button" data-prompt="harassment" class="prompt-chip min-h-[36px] px-md py-xs rounded-full bg-surface-container border border-outline-variant text-on-surface font-label text-label-md hover:border-primary hover:bg-primary-container transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Manager harassment</span>
+              </button>
+              <button type="button" data-prompt="maternity" class="prompt-chip min-h-[36px] px-md py-xs rounded-full bg-surface-container border border-outline-variant text-on-surface font-label text-label-md hover:border-primary hover:bg-primary-container transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Maternity leave denied</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Upload Evidence Card -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface-container-low border border-outline-variant rounded-md p-xl shadow-sm flex flex-col justify-between gap-lg">
+          <header class="flex items-start justify-between gap-sm">
+            <div>
+              <h2 id="upload-title" class="font-title text-title-lg text-on-surface" data-design-text-token="title-lg">Upload Evidence</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Optional supporting screenshots, chats, or notices</p>
+            </div>
+            <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">upload_file</span>
+          </header>
+
+          <!-- Dashed Dropzone -->
+          <button id="dropzone-btn" type="button" class="flex-1 w-full min-h-[200px] p-xl rounded border-2 border-dashed border-outline-variant bg-surface hover:border-primary hover:bg-primary-container/40 flex flex-col items-center justify-center text-center gap-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[36px] text-primary" aria-hidden="true">add_photo_alternate</span>
+            <span id="dropzone-text" class="font-body text-body-md text-on-surface-variant max-w-xs" data-design-text-token="body-md">
+              Upload WhatsApp chat screenshot or notice image
+            </span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">PNG, JPG, or PDF up to 10 MB</span>
+          </button>
+
+          <!-- Thumbnail Preview Area -->
+          <div id="file-preview" hidden class="flex items-center justify-between gap-sm p-sm rounded bg-surface-container border border-outline-variant">
+            <div class="flex items-center gap-sm min-w-0">
+              <div class="w-11 h-11 rounded-sm bg-verified-container border border-verified/20 flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[22px] text-verified" aria-hidden="true">image</span>
+              </div>
+              <div class="min-w-0">
+                <p class="font-label text-label-md text-on-surface truncate" data-design-text-token="label-md">whatsapp_shift_deduction.png</p>
+                <p class="font-body text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Screenshot ready • 420 KB</p>
+              </div>
+            </div>
+            <button id="remove-file-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Remove uploaded file" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- Bottom Primary CTA -->
+      <div class="flex justify-center pt-sm">
+        <button id="analyze-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" disabled class="w-full max-w-md inline-flex items-center justify-center gap-sm min-h-[52px] px-xl py-sm rounded bg-surface-container-high text-on-surface-variant opacity-60 cursor-not-allowed font-label text-label-lg transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">auto_awesome</span>
+          <span id="analyze-label" data-design-text-token="label-lg">Analyze My Situation</span>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const i18n = {
+        en: {
+          disclaimer: "AI-assisted legal information, not formal legal representation.",
+          hero: "From workplace confusion to clear legal action in 3 steps",
+          voiceTitle: "Voice Intake",
+          voiceSub: "Speak naturally in any of 88 languages (auto-detected) — Hindi, Marathi, Hinglish, Tamil, Telugu, Bengali & more.",
+          dropzone: "Upload WhatsApp chat screenshot or notice image",
+          analyze: "Analyze My Situation"
+        },
+        hi: {
+          disclaimer: "एआई-सहायता प्राप्त कानूनी जानकारी, औपचारिक कानूनी प्रतिनिधित्व नहीं।",
+          hero: "कार्यस्थल की उलझन से 3 आसान चरणों में स्पष्ट कानूनी कार्रवाई तक",
+          voiceTitle: "आवाज़ से अपनी बात कहें",
+          voiceSub: "हिंदी, मराठी, हिंग्लिश या अंग्रेज़ी में बोलें",
+          dropzone: "व्हाट्सएप चैट स्क्रीनशॉट या नोटिस की तस्वीर अपलोड करें",
+          analyze: "मेरी स्थिति का विश्लेषण करें"
+        },
+        mr: {
+          disclaimer: "एआय-सहाय्यित कायदेशीर माहिती, औपचारिक कायदेशीर प्रतिनिधित्व नाही.",
+          hero: "कामाच्या ठिकाणच्या गोंधळापासून ३ सोप्या टप्प्यांत स्पष्ट कायदेशीर कारवाईकडे",
+          voiceTitle: "आवाजाद्वारे माहिती द्या",
+          voiceSub: "हिंदी, मराठी, हिंग्लिश किंवा इंग्रजीमध्ये बोला",
+          dropzone: "व्हॉट्सॲप चॅट स्क्रीनशॉट किंवा नोटीस फोटो अपलोड करा",
+          analyze: "माझ्या परिस्थितीचे विश्लेषण करा"
+        }
+      };
+
+      const prompts = {
+        wages: "Mera pichle mahine ka ₹14,500 delivery payout aur overtime hold kar liya hai bina kisi notice ke.",
+        harassment: "My supervisor has been sending late-night messages and threatening to cut my shifts if I complain.",
+        maternity: "HR told me gig-contract staff don't get paid maternity leave even though I've worked 11 months."
+      };
+
+      let hasVoice = false;
+      let hasFile = false;
+      let isRecording = false;
+      let seconds = 0;
+      let timerId = null;
+
+      const analyzeBtn = document.getElementById('analyze-btn');
+      const waveformBox = document.getElementById('waveform-box');
+      const recStatus = document.getElementById('rec-status');
+      const recTimer = document.getElementById('rec-timer');
+      const transcriptBox = document.getElementById('transcript-box');
+      const transcriptText = document.getElementById('transcript-text');
+      const filePreview = document.getElementById('file-preview');
+      const distressBanner = document.getElementById('distress-banner');
+
+      function updateAnalyzeState() {
+        const ready = hasVoice || hasFile;
+        analyzeBtn.disabled = !ready;
+        if (ready) {
+          analyzeBtn.className = "w-full max-w-md inline-flex items-center justify-center gap-sm min-h-[52px] px-xl py-sm rounded bg-primary text-on-primary font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change";
+        } else {
+          analyzeBtn.className = "w-full max-w-md inline-flex items-center justify-center gap-sm min-h-[52px] px-xl py-sm rounded bg-surface-container-high text-on-surface-variant opacity-60 cursor-not-allowed font-label text-label-lg transition-colors duration-state-change";
+        }
+      }
+
+      const moreLangBtn = document.getElementById('more-lang-btn');
+      const moreLangLabel = document.getElementById('more-lang-label');
+      const langDropdown = document.getElementById('lang-dropdown');
+      const langSearch = document.getElementById('lang-search');
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const lang = btn.dataset.lang;
+          document.querySelectorAll('.lang-btn').forEach(b => {
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('bg-transparent', 'text-on-surface-variant');
+          });
+          btn.classList.add('bg-primary', 'text-on-primary');
+          btn.classList.remove('bg-transparent', 'text-on-surface-variant');
+          moreLangLabel.textContent = 'More (88 languages ▾)';
+          moreLangBtn.classList.remove('bg-primary', 'text-on-primary');
+          moreLangBtn.classList.add('bg-transparent', 'text-on-surface');
+          langDropdown.hidden = true;
+          moreLangBtn.setAttribute('aria-expanded', 'false');
+          const t = i18n[lang];
+          document.getElementById('disclaimer-text').textContent = t.disclaimer;
+          document.getElementById('hero-title').textContent = t.hero;
+          document.getElementById('voice-title').textContent = t.voiceTitle;
+          document.getElementById('voice-subtitle').textContent = t.voiceSub;
+          document.getElementById('dropzone-text').textContent = t.dropzone;
+          document.getElementById('analyze-label').textContent = t.analyze;
+        });
+      });
+
+      moreLangBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = !langDropdown.hidden;
+        langDropdown.hidden = isOpen;
+        moreLangBtn.setAttribute('aria-expanded', String(!isOpen));
+        if (!isOpen) langSearch.focus();
+      });
+
+      langSearch.addEventListener('input', () => {
+        const q = langSearch.value.trim().toLowerCase();
+        document.querySelectorAll('#lang-list li').forEach(li => {
+          li.hidden = q && !li.textContent.toLowerCase().includes(q);
+        });
+      });
+
+      document.querySelectorAll('.lang-pick').forEach(pick => {
+        pick.addEventListener('click', () => {
+          document.querySelectorAll('.lang-btn').forEach(b => {
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('bg-transparent', 'text-on-surface-variant');
+          });
+          moreLangLabel.textContent = pick.dataset.pick.split(' ')[0] + ' ▾';
+          moreLangBtn.classList.add('bg-primary', 'text-on-primary');
+          moreLangBtn.classList.remove('bg-transparent', 'text-on-surface');
+          langDropdown.hidden = true;
+          moreLangBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!langDropdown.hidden && !langDropdown.contains(e.target) && e.target !== moreLangBtn) {
+          langDropdown.hidden = true;
+          moreLangBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      document.getElementById('mic-btn').addEventListener('click', () => {
+        isRecording = !isRecording;
+        if (isRecording) {
+          waveformBox.classList.add('recording');
+          recStatus.textContent = "Listening...";
+          document.getElementById('mic-icon').textContent = "stop";
+          seconds = 0;
+          timerId = setInterval(() => {
+            seconds++;
+            const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+            const s = String(seconds % 60).padStart(2, '0');
+            recTimer.textContent = m + ":" + s;
+          }, 1000);
+        } else {
+          clearInterval(timerId);
+          waveformBox.classList.remove('recording');
+          recStatus.textContent = "Voice note saved";
+          document.getElementById('mic-icon').textContent = "mic";
+          hasVoice = true;
+          transcriptText.textContent = prompts.wages;
+          transcriptBox.hidden = false;
+          updateAnalyzeState();
+        }
+      });
+
+      document.querySelectorAll('.prompt-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const key = chip.dataset.prompt;
+          hasVoice = true;
+          transcriptText.textContent = prompts[key];
+          transcriptBox.hidden = false;
+          recStatus.textContent = "Sample loaded";
+          recTimer.textContent = "00:18";
+          distressBanner.hidden = (key !== 'harassment');
+          updateAnalyzeState();
+        });
+      });
+
+      document.getElementById('dropzone-btn').addEventListener('click', () => {
+        hasFile = true;
+        filePreview.hidden = false;
+        updateAnalyzeState();
+      });
+
+      document.getElementById('remove-file-btn').addEventListener('click', () => {
+        hasFile = false;
+        filePreview.hidden = true;
+        updateAnalyzeState();
+      });
+
+      document.getElementById('close-distress').addEventListener('click', () => {
+        distressBanner.hidden = true;
+      });
+
+      const geoBanner = document.getElementById('geo-lang-banner');
+      const autoLangBadge = document.getElementById('auto-lang-badge');
+      const autoLangText = document.getElementById('auto-lang-text');
+
+      document.querySelectorAll('.lang-btn, .lang-pick').forEach(el => {
+        el.addEventListener('click', () => { autoLangBadge.hidden = true; });
+      });
+
+      function applyRegionLang(code, autoLabel) {
+        const targetBtn = document.querySelector('.lang-btn[data-lang="' + code + '"]');
+        if (targetBtn) {
+          targetBtn.click();
+        } else {
+          const pickBtn = Array.from(document.querySelectorAll('.lang-pick')).find(p => p.dataset.pick.toLowerCase().startsWith(code));
+          if (pickBtn) pickBtn.click();
+        }
+        autoLangText.textContent = '📍 Auto: ' + autoLabel;
+        autoLangBadge.hidden = false;
+      }
+
+      document.getElementById('geo-keep-btn').addEventListener('click', () => {
+        geoBanner.hidden = true;
+      });
+
+      document.getElementById('geo-allow-btn').addEventListener('click', () => {
+        geoBanner.hidden = true;
+        if (!navigator.geolocation) return;
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const { latitude: lat, longitude: lng } = pos.coords;
+            if (lat >= 8 && lat <= 13.5 && lng >= 76 && lng <= 80.5) {
+              applyRegionLang('tamil', 'தமிழ்');
+            } else if (lat >= 21.5 && lat <= 27.5 && lng >= 85.8 && lng <= 89.9) {
+              applyRegionLang('bengali', 'বাংলা');
+            } else if (lat >= 24 && lat <= 31 && lng >= 74 && lng <= 85) {
+              applyRegionLang('hi', 'हिन्दी');
+            } else {
+              applyRegionLang('mr', 'मराठी');
+            }
+          },
+          () => {
+            // Permission denied or unavailable: default cleanly to English (EN) with no error popup
+          },
+          { timeout: 5000 }
+        );
+      });
+    })();
+  </script>
+
+
+</body></html>
