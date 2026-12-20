@@ -36,13 +36,18 @@
 | `src/knowledge_base.ts` | Automatically reads and concatenates all `.md` files in `src/knowledge/` with caching and structured metadata |
 | `src/gemini_client.ts` | Server-only `@google/genai` Interactions API wrapper enforcing `CONFIG.models.primary` and full `INFO` logging (stripping inline media) |
 | `src/case_analyzer.ts` | Combines grounded knowledge context + multimodal audio/image/PDF/text + location/language into strict structured JSON |
-| `server.ts` | Express server mounting `/api/analyze` (one-shot multimodal), `/api/health`, and Vite middleware (dev) or static `dist/` (prod) |
+| `server.ts` | Express server mounting `/api/analyze` (one-shot multimodal), `/api/translate-ui` (ordered string-array UI translation), `/api/translate-result` (fast ordered-array analysis result translation routed to `gemini-3.5-flash-lite` with minimal/no thinking), `/api/health`, and Vite middleware (dev) or static `dist/` (prod) |
 
 ### Client-Side Feature Modules & UI Components
 | File | Responsibility |
 | --- | --- |
-| `src/location_language.ts` | Geolocation request helper, Indian state reverse-geocoding (bounding coordinates), and instant state→language resolver |
-| `src/legal_aid_directory.tsx` | Location-matched Free Legal Aid authorities (NALSA `15100`, NCW `14490`, `181`, `112`, Cyber Crime `1930`, DLSA/TLSC fallback) & High Court pro-bono/minimal-fee advocate contacts with one-tap Call / Email / Copy actions |
+| `src/location_language.ts` | Geolocation request helper, Indian state reverse-geocoding (bounding coordinates), manual Indian state fallback selector/builder, and instant state→language resolver |
+| `src/data/static_ui_languages.ts` | Zero-latency native-script static `UiDictionary` packs for Odia (`or`), Bengali (`bn`), Tamil (`ta`), and Telugu (`te`) covering every key in `UI_STRINGS_EN` |
+| `src/ui_translator.ts` | Two-batch parallel translation cache (`priority` visible screen + silent `background` drawers/FAQs) using ordered `string[]` payloads, `localStorage['kanoonsakhi_ui_i18n_<langCode>']`, flat `t(key)` lookup, and loud `console.error` error logging |
+| `src/analysis_translator.ts` | Fast on-demand translator for generated `LegalAnalysis` results (`analysisByLang` caching, checklist state sync across languages) calling `POST /api/translate-result` |
+| `src/drawer_i18n.ts` | Static zero-latency `EN` / `हि` / `म` copy dictionaries and fee-tier helper for the SOS modal, Free Legal Aid directory, and header action buttons |
+| `src/sos_help_drawer.tsx` | Always-accessible localized **SOS & Instant Help** modal/drawer with one-tap call chips (`112`, `181`, `14490`, `15100`, `1930`), localized SOS/location WhatsApp/SMS copy template, and OSC/DLSA/SHe-Box/NALSA guidance cards |
+| `src/legal_aid_directory.tsx` | Localized, location-matched Free Legal Aid authorities (NALSA `15100`, NCW `14490`, `181`, `112`, Cyber Crime `1930`, DLSA/TLSC fallback) & High Court pro-bono/minimal-fee advocate contacts with one-tap Call / Email / Copy actions, optional state filter dropdown, and global `LegalAidModal` wrapper |
 | `src/voice_capture.ts` | Browser `MediaRecorder` lifecycle, preferred MIME negotiation, duration tracking, and base64 audio blob packaging |
 | `src/image_upload.ts` | WhatsApp screenshot / notice image / PDF validation, size formatting, and base64 encoding |
 | `src/safety_guardrails.ts` | Distress keyword detector, localized disclaimer accessor, and verified emergency helpline registry (`112`, `181`, `NCW 14490`) |
@@ -51,8 +56,8 @@
 | `src/export_service.ts` | One-click PDF generation (`jsPDF`), iframe-safe clipboard copy, and `.txt` download helper (includes state-matched legal aid contacts) |
 | `src/faq_drawer.tsx` | Collapsible Quick Legal Rights & FAQs accordion/drawer using Stitch tokens, active UI language, and embedded compact legal aid contacts |
 | `src/data/locales.ts` | Localized UI strings (`EN`, `HI`, `MR`), quick example prompts, and language lookup helpers sourced from `src/config.ts` |
-| `src/components/LocationGate.tsx` | Mandatory blocking first-screen gate with "Enable Location & Continue" and blocked-permission retry guide |
-| `src/components/Header.tsx` | Sticky top bar with shield-scales emblem, `EN | हि | म | More (88 languages ▾)` selector, auto-region badge, and disclaimer strip |
+| `src/components/LocationGate.tsx` | Mandatory blocking first-screen gate with persistent **Lawyers / Free Legal Aid** + **SOS / Instant Help** buttons, "Enable Location & Continue", blocked-permission retry guide, and manual state fallback |
+| `src/components/Header.tsx` | Sticky top bar with shield-scales emblem, persistent **Lawyers / Free Legal Aid** + **SOS / Instant Help** buttons, `EN | हि | म | More (88 languages ▾)` selector, auto-region badge, disclaimer strip, and live `"Translating to <Language>..."` indicator |
 | `src/components/DistressBanner.tsx` | Emergency distress banner with `112 Emergency`, `181 Women Helpline`, and `NCW 14490` tap-to-call chips |
 | `src/components/IntakeView.tsx` | Screen 1: Hero, 3-step progress bar, Voice Intake card (one-shot `MediaRecorder` blob), Upload Evidence card, collapsible FAQ drawer, and primary Analyze CTA |
 | `src/components/AnalysisView.tsx` | Screen 2: Grounded Analysis 2×2 grid (`plain_language_summary`, `applicable_law_mapping`, `evidence_checklist`, `escalation_path`, `incident_log`, `formal_draft_letter`), **Free Legal Aid & Advocates Near You** card, heard-audio summary, FAQ drawer, and sticky Step 3 export bar |
@@ -117,13 +122,14 @@
 
 ## 6. Centralized Configuration Keys (`src/config.ts`)
 - `CONFIG.app`: App name, disclaimer copy keys, max upload size (10 MB), allowed MIME types.
-- `CONFIG.models`: `primary` (`gemini-helium`), `thinkingLevel` (`low`), `store` (`false`), `userAgent` (`aistudio-build`).
+- `CONFIG.models`: `primary` (`gemini-helium`, `thinkingLevel: 'low'`), `translationModel` (`gemini-3.5-flash-lite`, `translationThinkingLevel: 'minimal'`), `store` (`false`), `userAgent` (`aistudio-build`).
 - `CONFIG.knowledgeBase`: Directory path (`src/knowledge`) and ordered manifest of Markdown files.
 - `CONFIG.helplines`: Verified emergency helpline entries (`112`, `181`, `NCW 14490`).
 - `CONFIG.legalAid`: Section 12 eligibility note, source disclaimer, DLSA/TLSC walk-in fallback, national contacts (`NALSA 15100`, `NCW 14490`, `181`, `112`, `Cyber Crime 1930`), and 15 Indian state/High Court advocate directories.
+- `CONFIG.sos`: SHe-Box/NALSA online filing URLs and instant-action guidance cards (OSC, DLSA/TLSC, SHe-Box/NALSA).
 - `CONFIG.location`: Indian state/UT bounding boxes mapping coordinates → state name & default regional language code/label.
 - `CONFIG.languages`: Quick-select pills (`EN | हि | म`) + full 88-language supported list for the searchable dropdown.
-- `CONFIG.api`: Backend endpoint routes (`/api/analyze`, `/api/health`).
+- `CONFIG.api`: Backend endpoint routes (`/api/analyze`, `/api/translate-ui`, `/api/translate-result`, `/api/health`).
 - `CONFIG.logging`: Enable/disable flags and inline-media placeholder template.
 
 ## 7. INFO Logging Format (`src/logger.ts`)

@@ -164,3 +164,116 @@ export function requestMandatoryLocation(timeoutMs = 10000): Promise<LocationReq
     );
   });
 }
+
+/**
+ * Option entry presented in the manual Indian state fallback dropdown when
+ * browser geolocation is blocked or sandboxed (e.g., inside preview iframes).
+ */
+export interface ManualStateOption {
+  value: string;
+  label: string;
+  recommendedLangCode: string;
+  recommendedLangLabel: string;
+  recommendedNativeLabel: string;
+}
+
+/**
+ * Ordered list of Indian states offered in the manual fallback selector.
+ * Matches every High Court directory in `CONFIG.legalAid.stateDirectories`
+ * plus an `Other` pan-India DLSA/TLSC fallback.
+ */
+const MANUAL_STATE_ORDER: ReadonlyArray<{
+  value: string;
+  lookupState: string;
+  label: string;
+}> = [
+  { value: 'Maharashtra', lookupState: 'Maharashtra', label: 'Maharashtra' },
+  { value: 'Delhi', lookupState: 'Delhi', label: 'Delhi' },
+  { value: 'Karnataka', lookupState: 'Karnataka', label: 'Karnataka' },
+  { value: 'Tamil Nadu', lookupState: 'Tamil Nadu', label: 'Tamil Nadu' },
+  { value: 'West Bengal', lookupState: 'West Bengal', label: 'West Bengal' },
+  { value: 'Uttar Pradesh', lookupState: 'Uttar Pradesh', label: 'Uttar Pradesh' },
+  { value: 'Gujarat', lookupState: 'Gujarat', label: 'Gujarat' },
+  { value: 'Telangana', lookupState: 'Telangana', label: 'Telangana' },
+  { value: 'Andhra Pradesh', lookupState: 'Andhra Pradesh', label: 'Andhra Pradesh' },
+  { value: 'Kerala', lookupState: 'Kerala', label: 'Kerala' },
+  { value: 'Bihar', lookupState: 'Bihar', label: 'Bihar' },
+  { value: 'Punjab & Haryana', lookupState: 'Punjab', label: 'Punjab & Haryana' },
+  { value: 'Rajasthan', lookupState: 'Rajasthan', label: 'Rajasthan' },
+  { value: 'Assam', lookupState: 'Assam', label: 'Assam' },
+  { value: 'Madhya Pradesh', lookupState: 'Madhya Pradesh', label: 'Madhya Pradesh' },
+  { value: 'Other', lookupState: 'India (Default Region)', label: 'Other' },
+];
+
+/**
+ * Returns the ordered list of manual Indian state fallback options enriched
+ * with each state's regional language mapping from `CONFIG.stateLanguageMap`.
+ *
+ * @returns Array of {@link ManualStateOption} records for the fallback dropdown.
+ */
+export function getManualStateOptions(): ManualStateOption[] {
+  logFunctionCall('location_language.getManualStateOptions', {});
+  const defaultRule =
+    CONFIG.stateLanguageMap[CONFIG.stateLanguageMap.length - 1];
+
+  return MANUAL_STATE_ORDER.map((entry) => {
+    const rule =
+      CONFIG.stateLanguageMap.find((r) => r.state === entry.lookupState) ||
+      defaultRule;
+    return {
+      value: entry.value,
+      label: entry.label,
+      recommendedLangCode: rule.code,
+      recommendedLangLabel: rule.languageLabel,
+      recommendedNativeLabel: rule.nativeLabel,
+    };
+  });
+}
+
+/**
+ * Builds a {@link LocationContext} from a manually selected Indian state so
+ * users in sandboxed preview iframes (where `navigator.geolocation` is blocked
+ * by Permissions Policy) receive the exact same regional language and local
+ * free legal aid contacts as GPS detection.
+ *
+ * @param selectedState - State label chosen from {@link getManualStateOptions}.
+ * @returns Structured {@link LocationContext} matching the GPS contract.
+ */
+export function buildManualLocationContext(selectedState: string): LocationContext {
+  logFunctionCall('location_language.buildManualLocationContext', { selectedState });
+
+  const options = getManualStateOptions();
+  const matched =
+    options.find((opt) => opt.value === selectedState) ||
+    options[options.length - 1];
+
+  const ruleLookup =
+    MANUAL_STATE_ORDER.find((entry) => entry.value === matched.value)?.lookupState ||
+    'India (Default Region)';
+  const rule = CONFIG.stateLanguageMap.find((r) => r.state === ruleLookup);
+
+  const latitude = rule ? Number(((rule.latMin + rule.latMax) / 2).toFixed(4)) : 20.5937;
+  const longitude = rule ? Number(((rule.lngMin + rule.lngMax) / 2).toFixed(4)) : 78.9629;
+
+  const context: LocationContext = {
+    latitude,
+    longitude,
+    state: matched.value === 'Other' ? 'India (Default Region)' : matched.value,
+    recommendedLangCode: matched.recommendedLangCode,
+    recommendedLangLabel: matched.recommendedLangLabel,
+    recommendedNativeLabel: matched.recommendedNativeLabel,
+    detectedAt: new Date().toISOString(),
+  };
+
+  try {
+    localStorage.setItem(CONFIG.app.geoStorageKey, JSON.stringify(context));
+  } catch {
+    // Ignore storage quota / sandbox restrictions cleanly.
+  }
+
+  logInfo('location_language.buildManualLocationContext', 'manual_state_selected', {
+    state: context.state,
+    recommendedLangCode: context.recommendedLangCode,
+  });
+  return context;
+}

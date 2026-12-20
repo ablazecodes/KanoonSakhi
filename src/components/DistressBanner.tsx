@@ -13,10 +13,12 @@
  */
 
 import { getEmergencyHelplines } from '../safety_guardrails';
+import { useUiTranslations } from '../ui_translator';
 
 interface DistressBannerProps {
   title?: string;
   message?: string;
+  langCode?: string;
   dismissible?: boolean;
   onDismiss?: () => void;
   className?: string;
@@ -25,23 +27,35 @@ interface DistressBannerProps {
 /**
  * Renders the emergency distress alert strip with verified tap-to-call chips.
  *
- * @param props - Heading copy, contextual message, and optional dismiss callback.
+ * @param props - Heading copy, contextual message, language code, and optional dismiss callback.
  * @returns Rendered Stitch-styled emergency banner.
  */
 export function DistressBanner({
-  title = 'Immediate Safety Support',
-  message = 'If you feel unsafe right now, tap a helpline for immediate free support.',
+  title,
+  message,
+  langCode,
   dismissible = false,
   onDismiss,
   className = '',
 }: DistressBannerProps) {
+  const { t } = useUiTranslations(langCode);
   const helplines = getEmergencyHelplines();
+
+  const resolvedTitle = title || t('ui.immediateSafetyTitle');
+  const resolvedMessage = message || t('ui.immediateSafetyMessage');
+
+  const getLocalizedHelplineLabel = (phone: string, fallback: string): string => {
+    if (phone === '112') return t('ui.helpline112');
+    if (phone === '181') return t('ui.helpline181');
+    if (phone === '14490') return t('ui.helplineNcw');
+    return fallback;
+  };
 
   return (
     <div className={`max-w-5xl w-full mx-auto px-md md:px-xl mt-md md:mt-lg ${className}`}>
       <div
         role="region"
-        aria-label="Emergency distress support"
+        aria-label={resolvedTitle}
         className="p-md bg-emergency-container border border-emergency rounded flex flex-col md:flex-row md:items-center justify-between gap-sm md:gap-md"
       >
         <div className="flex items-start md:items-center justify-between gap-sm">
@@ -53,8 +67,8 @@ export function DistressBanner({
               emergency
             </span>
             <div>
-              <h2 className="font-title text-label-lg text-emergency">{title}</h2>
-              <p className="font-body text-label-md text-on-emergency-container">{message}</p>
+              <h2 className="font-title text-label-lg text-emergency">{resolvedTitle}</h2>
+              <p className="font-body text-label-md text-on-emergency-container">{resolvedMessage}</p>
             </div>
           </div>
           {dismissible && onDismiss && (
@@ -84,7 +98,7 @@ export function DistressBanner({
               <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
                 call
               </span>
-              <span>{hl.label}</span>
+              <span>{getLocalizedHelplineLabel(hl.phone, hl.label)}</span>
             </a>
           ))}
           {dismissible && onDismiss && (

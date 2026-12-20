@@ -217,3 +217,177 @@ export function getUiStrings(langCode: string): UiStrings {
   if (langCode === 'mr') return UI_STRINGS.mr;
   return UI_STRINGS.en;
 }
+
+/**
+ * Single FAQ entry displayed in the Quick Legal Rights & FAQs drawer.
+ */
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+  source: string;
+}
+
+/**
+ * Localized Quick Legal Rights & FAQs copy bundle.
+ */
+export interface FaqCopyBundle {
+  heading: string;
+  subheading: string;
+  showDirectoryLabel: string;
+  hideDirectoryLabel: string;
+  items: FaqItem[];
+}
+
+/**
+ * Static zero-latency FAQ dictionaries for `en`, `hi`, and `mr`.
+ */
+export const FAQ_CONTENT: Record<PrimaryLangCode, FaqCopyBundle> = {
+  en: {
+    heading: 'Quick Legal Rights & FAQs',
+    subheading: 'Grounded plain-language answers & free legal aid for formal & gig-sector women',
+    showDirectoryLabel: 'View Free Legal Aid & Advocates Near You',
+    hideDirectoryLabel: 'Hide Free Legal Aid Directory',
+    items: [
+      {
+        id: 'faq-ic',
+        question: 'What if my company has fewer than 10 employees or no IC?',
+        answer:
+          'You are still protected under the POSH Act, 2013. If your workplace has under 10 staff, no Internal Committee, is informal/gig work, or the complaint is against the owner directly, file with the Local Committee (District Officer) or via SHe-Box.',
+        source: 'POSH Act, 2013',
+      },
+      {
+        id: 'faq-fnf',
+        question: 'What if my employer refuses to pay my final settlement after I resign?',
+        answer:
+          'Under the Code on Wages, 2019, earned wages must be paid within 2 working days of resignation, dismissal, or termination. Send a written demand requesting acknowledgment and, if unpaid, file a claim with the Labour Commissioner (3-year window).',
+        source: 'Code on Wages, 2019',
+      },
+      {
+        id: 'faq-whatsapp',
+        question: 'What if I only have WhatsApp chats and no formal written contract?',
+        answer:
+          'Save clear screenshots showing phone numbers/names, dates, and timestamps before deleting anything or leaving groups. Pair them with UPI/bank payout proof, call logs, shift photos, app screens, and witness names.',
+        source: 'Evidence Guide',
+      },
+      {
+        id: 'faq-retaliation',
+        question: 'What if HR ignores my complaint or retaliates against me?',
+        answer:
+          'You can request interim relief under the POSH Act (transfer, up to 3 months paid leave, or blocking appraisal interference). Log every ignored message or shift cut and escalate to the Local Committee, SHe-Box, Labour Commissioner, or NCW (14490).',
+        source: 'POSH Act, 2013',
+      },
+      {
+        id: 'faq-section12',
+        question: 'How do I get a free lawyer under Section 12 of the Legal Services Authorities Act, 1987?',
+        answer:
+          'Every woman in India is eligible for free legal aid regardless of income. Call NALSA toll-free on 15100 to connect with Panel Lawyers, apply online at nalsa.gov.in, or walk into your nearest District Legal Services Authority (DLSA) / Taluk Legal Services Committee (TLSC) helpdesk.',
+        source: 'Legal Services Authorities Act, 1987',
+      },
+      {
+        id: 'faq-helplines',
+        question: 'When should I use SHe-Box, Labour Commissioner, NCW, NALSA (15100), or 112 / 181?',
+        answer: `Tap ${CONFIG.helplines[0].phone} for immediate danger; ${CONFIG.helplines[1].phone} for 24×7 women distress help; 15100 for free NALSA lawyers; 1930 for cyber crime/online harassment; SHe-Box for workplace harassment complaints; Labour Commissioner for wage/overtime (2×)/maternity claims; and NCW (${CONFIG.helplines[2].phone}) for severe inaction or retaliation.`,
+        source: 'Escalation Matrix',
+      },
+    ],
+  },
+  hi: {
+    heading: 'त्वरित कानूनी अधिकार और सामान्य प्रश्न (FAQs)',
+    subheading: 'संगठित और गिग सेक्टर की महिलाओं के लिए सरल उत्तर व निःशुल्क कानूनी सहायता',
+    showDirectoryLabel: 'अपने पास निःशुल्क कानूनी सहायता और वकील देखें',
+    hideDirectoryLabel: 'निःशुल्क कानूनी सहायता सूची छिपाएँ',
+    items: [
+      {
+        id: 'faq-ic',
+        question: 'यदि मेरी कंपनी में 10 से कम कर्मचारी हैं या कोई IC नहीं है तो क्या करें?',
+        answer:
+          'POSH अधिनियम, 2013 के तहत आप फिर भी सुरक्षित हैं। 10 से कम कर्मचारियों, गिग/अनौपचारिक काम या मालिक के खिलाफ शिकायत होने पर जिला अधिकारी की लोकल कमेटी (LC) या SHe-Box पोर्टल पर शिकायत दर्ज करें।',
+        source: 'POSH Act, 2013',
+      },
+      {
+        id: 'faq-fnf',
+        question: 'इस्तीफे के बाद नियोक्ता अंतिम भुगतान (Final Settlement) न दे तो?',
+        answer:
+          'वेतन संहिता, 2019 के अनुसार इस्तीफे या बर्खास्तगी के 2 कार्यदिवसों के भीतर बकाया वेतन देना अनिवार्य है। लिखित मांग भेजें और भुगतान न होने पर 3 वर्षों के भीतर लेबर कमिश्नर के पास दावा दायर करें।',
+        source: 'Code on Wages, 2019',
+      },
+      {
+        id: 'faq-whatsapp',
+        question: 'यदि मेरे पास लिखित कॉन्ट्रैक्ट नहीं है, केवल व्हाट्सएप चैट है तो?',
+        answer:
+          'फोन नंबर, नाम, तारीख और समय दिखने वाले स्क्रीनशॉट तुरंत सुरक्षित रखें। साथ में UPI/बैंक भुगतान इतिहास, कॉल लॉग, शिफ्ट फोटो और सहकर्मियों के नाम सहेजें।',
+        source: 'साक्ष्य गाइड',
+      },
+      {
+        id: 'faq-retaliation',
+        question: 'यदि HR मेरी शिकायत अनदेखी करे या बदला ले (जैसे शिफ्ट काटना)?',
+        answer:
+          'POSH अधिनियम के तहत आप अंतरिम राहत (ट्रांसफर, 3 महीने तक सवैतनिक अवकाश, या मूल्यांकन सुरक्षा) मांग सकती हैं। हर घटना लॉग करें और लोकल कमेटी, SHe-Box, लेबर कमिश्नर या NCW (14490) से संपर्क करें।',
+        source: 'POSH Act, 2013',
+      },
+      {
+        id: 'faq-section12',
+        question: 'धारा 12 (Legal Services Authorities Act, 1987) के तहत निःशुल्क वकील कैसे मिलेगा?',
+        answer:
+          'भारत में प्रत्येक महिला, आय की परवाह किए बिना, निःशुल्क कानूनी सहायता की पात्र है। टोल-फ्री NALSA हेल्पलाइन 15100 पर कॉल करें, nalsa.gov.in पर ऑनलाइन आवेदन करें, या निकटतम DLSA / TLSC सहायता डेस्क पर जाएं।',
+        source: 'Legal Services Authorities Act, 1987',
+      },
+      {
+        id: 'faq-helplines',
+        question: 'SHe-Box, लेबर कमिश्नर, NCW, NALSA (15100) या 112 / 181 कब उपयोग करें?',
+        answer: `तत्काल शारीरिक खतरे में ${CONFIG.helplines[0].phone}, 24×7 सहायता के लिए ${CONFIG.helplines[1].phone}, निःशुल्क वकील के लिए 15100, साइबर अपराध के लिए 1930, उत्पीड़न शिकायत के लिए SHe-Box, वेतन/ओवरटाइम/मातृत्व के लिए लेबर कमिश्नर, और गंभीर अनदेखी पर NCW (${CONFIG.helplines[2].phone})।`,
+        source: 'हेल्पलाइन गाइड',
+      },
+    ],
+  },
+  mr: {
+    heading: 'त्वरित कायदेशीर हक्क आणि सामान्य प्रश्न (FAQs)',
+    subheading: 'औपचारिक व गिग क्षेत्रातील महिलांसाठी सोपी माहिती व मोफत कायदेशीर मदत',
+    showDirectoryLabel: 'तुमच्या जवळील मोफत कायदेशीर मदत व वकील पहा',
+    hideDirectoryLabel: 'मोफत कायदेशीर मदत यादी लपवा',
+    items: [
+      {
+        id: 'faq-ic',
+        question: 'माझ्या कंपनीत १० पेक्षा कमी कर्मचारी असतील किंवा IC नसेल तर?',
+        answer:
+          'POSH कायदा, २०१३ अंतर्गत तुम्हाला पूर्ण संरक्षण आहे. १० पेक्षा कमी कर्मचारी, गिग/असंघटित काम किंवा थेट मालकाविरुद्ध तक्रार असल्यास जिल्हा अधिकाऱ्यांच्या लोकल कमिटीकडे (LC) किंवा SHe-Box वर तक्रार करा.',
+        source: 'POSH Act, 2013',
+      },
+      {
+        id: 'faq-fnf',
+        question: 'राजीनाम्यानंतर कंपनी अंतिम वेतन देत नसेल तर?',
+        answer:
+          'वेतन संहिता, २०१९ नुसार राजीनामा किंवा कामावरून काढल्यापासून २ कामकाजाच्या दिवसांत थकीत वेतन देणे बंधनकारक आहे. लेखी मागणी करा व प्रतिसाद न मिळाल्यास ३ वर्षांच्या आत कामगार आयुक्तांकडे तक्रार दाखल करा.',
+        source: 'Code on Wages, 2019',
+      },
+      {
+        id: 'faq-whatsapp',
+        question: 'लेखी करार नसून फक्त व्हॉट्सॲप चॅट असल्यास काय करावे?',
+        answer:
+          'नंबर/नाव, तारीख आणि वेळ स्पष्ट दिसणारे स्क्रीनशॉट लगेच जतन करा. सोबत UPI/बँक पेमेंट पुरावे, कॉल लॉग, शिफ्ट फोटो व सहकाऱ्यांची नावे सुरक्षित ठेवा.',
+        source: 'पुरावे मार्गदर्शक',
+      },
+      {
+        id: 'faq-retaliation',
+        question: 'HR ने तक्रारीकडे दुर्लक्ष केले किंवा सूड घेतला तर?',
+        answer:
+          'POSH कायद्यानुसार अंतरिम दिलासा (बदली, ३ महिन्यांपर्यंत पगारी रजा, किंवा अप्रेझल संरक्षण) मागता येतो. प्रत्येक घटनेची नोंद ठेवा आणि लोकल कमिटी, SHe-Box, कामगार आयुक्त किंवा NCW (14490) कडे दाद मागा.',
+        source: 'POSH Act, 2013',
+      },
+      {
+        id: 'faq-section12',
+        question: 'कलम १२ (Legal Services Authorities Act, 1987) अंतर्गत मोफत वकील कसा मिळवावा?',
+        answer:
+          'भारतातील प्रत्येक महिला उत्पन्नाची मर्यादा न पाहता मोफत कायदेशीर मदतीस पात्र आहे. NALSA टोल-फ्री १५१०० वर कॉल करा, nalsa.gov.in वर अर्ज करा, किंवा जवळच्या DLSA / TLSC मदत केंद्राला भेट द्या.',
+        source: 'Legal Services Authorities Act, 1987',
+      },
+      {
+        id: 'faq-helplines',
+        question: 'SHe-Box, कामगार आयुक्त, NCW, NALSA (15100) किंवा 112 / 181 कधी वापरावे?',
+        answer: `तात्काळ धोक्यात ${CONFIG.helplines[0].phone}, २४×७ मदतीसाठी ${CONFIG.helplines[1].phone}, मोफत वकिलांसाठी 15100, सायबर छळासाठी 1930, छळ तक्रारीसाठी SHe-Box, वेतन/ओव्हरटाईम/प्रसूती रजेसाठी कामगार आयुक्त, आणि गंभीर दुर्लक्षासाठी NCW (${CONFIG.helplines[2].phone})।`,
+        source: 'हेल्पलाइन मार्गदर्शक',
+      },
+    ],
+  },
+};

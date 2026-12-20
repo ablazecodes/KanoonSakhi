@@ -28,7 +28,7 @@ import {
 } from './legal_aid_directory';
 import { logFunctionCall, logInfo } from './logger';
 import { getEmergencyHelplines, getSafetyDisclaimer } from './safety_guardrails';
-import type { LegalAnalysis, LocationContext } from './types';
+import type { DraftLetterVersion, LegalAnalysis, LocationContext } from './types';
 
 /**
  * Serializes the full grounded legal action plan into structured plain text.
@@ -41,7 +41,8 @@ import type { LegalAnalysis, LocationContext } from './types';
 export function buildActionPlanText(
   analysis: LegalAnalysis,
   draftMode: DraftLanguageMode = 'english',
-  location?: LocationContext | null
+  location?: LocationContext | null,
+  letterOverride?: DraftLetterVersion | null
 ): string {
   logFunctionCall('export_service.buildActionPlanText', {
     title: analysis.title,
@@ -98,7 +99,7 @@ export function buildActionPlanText(
   lines.push(formatIncidentLogAsText(analysis.incident_log));
   lines.push('');
 
-  const letter = getFormattedDraftLetter(analysis, draftMode);
+  const letter = letterOverride || getFormattedDraftLetter(analysis, draftMode);
   lines.push(`6. FORMAL DRAFT LETTER (${letter.language_label || draftMode})`);
   lines.push(formatDraftLetterAsText(letter));
 

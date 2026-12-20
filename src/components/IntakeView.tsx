@@ -16,7 +16,8 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { CONFIG } from '../config';
-import { getUiStrings, QUICK_PROMPTS, type QuickPromptKey } from '../data/locales';
+import { QUICK_PROMPTS, type QuickPromptKey } from '../data/locales';
+import { useUiTranslations } from '../ui_translator';
 import { FaqDrawer } from '../faq_drawer';
 import { formatFileSize, packageEvidenceFile } from '../image_upload';
 import { logFunctionCall } from '../logger';
@@ -65,7 +66,7 @@ export function IntakeView({
   onAnalyze,
   onClearError,
 }: IntakeViewProps) {
-  const t = getUiStrings(selectedLanguage.code);
+  const { ui: t } = useUiTranslations(selectedLanguage.code);
 
   const [isRecording, setIsRecording] = useState(false);
   const [recStatus, setRecStatus] = useState<string>(t.tapToSpeak);
@@ -215,29 +216,29 @@ export function IntakeView({
 
         <nav
           aria-label="Case progress"
-          className="w-full max-w-3xl grid grid-cols-3 gap-xs md:gap-sm bg-surface-container p-xs rounded border border-outline-variant"
+          className="w-full max-w-4xl grid grid-cols-3 gap-1.5 md:gap-2 bg-surface-container p-1.5 rounded border border-outline-variant"
         >
-          <div className="flex items-center justify-center gap-xs md:gap-sm px-sm md:px-md py-xs md:py-sm rounded-sm bg-primary text-on-primary min-w-0">
+          <div className="flex items-center justify-center gap-1.5 md:gap-2 px-2.5 md:px-4 py-1.5 md:py-2 rounded-sm bg-primary text-on-primary min-w-0">
             <span className="w-5 h-5 md:w-6 md:h-6 rounded-full bg-accent text-on-accent font-label text-label-sm md:text-label-md flex items-center justify-center shrink-0 tabular-nums">
               1
             </span>
-            <span className="font-label text-label-sm md:text-label-lg leading-tight truncate">
+            <span className="font-label text-xs md:text-sm leading-snug text-center">
               {t.step1}
             </span>
           </div>
-          <div className="flex items-center justify-center gap-xs md:gap-sm px-sm md:px-md py-xs md:py-sm rounded-sm text-on-surface-variant min-w-0">
+          <div className="flex items-center justify-center gap-1.5 md:gap-2 px-2.5 md:px-4 py-1.5 md:py-2 rounded-sm text-on-surface-variant min-w-0">
             <span className="w-5 h-5 md:w-6 md:h-6 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm md:text-label-md flex items-center justify-center shrink-0 tabular-nums">
               2
             </span>
-            <span className="font-label text-label-sm md:text-label-lg leading-tight truncate">
+            <span className="font-label text-xs md:text-sm leading-snug text-center">
               {t.step2}
             </span>
           </div>
-          <div className="flex items-center justify-center gap-xs md:gap-sm px-sm md:px-md py-xs md:py-sm rounded-sm text-on-surface-variant min-w-0">
+          <div className="flex items-center justify-center gap-1.5 md:gap-2 px-2.5 md:px-4 py-1.5 md:py-2 rounded-sm text-on-surface-variant min-w-0">
             <span className="w-5 h-5 md:w-6 md:h-6 rounded-full bg-surface-container-high text-on-surface-variant font-label text-label-sm md:text-label-md flex items-center justify-center shrink-0 tabular-nums">
               3
             </span>
-            <span className="font-label text-label-sm md:text-label-lg leading-tight truncate">
+            <span className="font-label text-xs md:text-sm leading-snug text-center">
               {t.step3}
             </span>
           </div>

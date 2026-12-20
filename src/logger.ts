@@ -18,7 +18,7 @@
  *   `"[INLINE_MEDIA_STRIPPED: <mime_type>, <size> bytes]"`.
  */
 
-import { CONFIG } from './config';
+import { CONFIG } from './config.ts';
 
 /**
  * Computes the approximate decoded byte size of a base64 string without

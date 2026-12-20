@@ -15,7 +15,8 @@
  *   binary media safely stripped.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { applyChecklistState, translateAnalysisResult } from './analysis_translator';
 import { AnalysisView } from './components/AnalysisView';
 import { DistressBanner } from './components/DistressBanner';
 import { Header } from './components/Header';
@@ -23,8 +24,11 @@ import { IntakeView } from './components/IntakeView';
 import { LocationGate } from './components/LocationGate';
 import { CONFIG } from './config';
 import { QUICK_PROMPTS, type QuickPromptKey } from './data/locales';
+import { LegalAidModal } from './legal_aid_directory';
 import { logFunctionCall, logInfo } from './logger';
 import { detectDistressSignals } from './safety_guardrails';
+import { SosHelpModal } from './sos_help_drawer';
+import { useUiTranslations } from './ui_translator';
 import type {
   EvidenceFile,
   LegalAnalysis,
@@ -56,13 +60,76 @@ export default function App() {
 
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [analysis, setAnalysis] = useState<LegalAnalysis | null>(null);
+  const [analysisByLang, setAnalysisByLang] = useState<Record<string, LegalAnalysis>>({});
+  const [baseAnalysisLang, setBaseAnalysisLang] = useState<string | null>(null);
+  const [checkedChecklistIds, setCheckedChecklistIds] = useState<Record<string, boolean>>({});
+  const [isTranslatingResult, setIsTranslatingResult] = useState(false);
+  const [resultTranslationError, setResultTranslationError] = useState<string | null>(null);
+  const [sosOpen, setSosOpen] = useState(false);
+  const [legalAidOpen, setLegalAidOpen] = useState(false);
+
+  const activeResultRequestRef = useRef(0);
+  const analysisByLangRef = useRef<Record<string, LegalAnalysis>>({});
+  analysisByLangRef.current = analysisByLang;
+
+  const {
+    t,
+    isTranslating,
+    translatingLanguage,
+    translationError,
+  } = useUiTranslations(selectedLanguage.code);
+
+  const activeLangCode = selectedLanguage.code.trim().toLowerCase();
+  const baseAnalysis = baseAnalysisLang ? analysisByLang[baseAnalysisLang] || null : null;
+  const rawActiveAnalysis = analysisByLang[activeLangCode] || baseAnalysis;
+  const analysis = rawActiveAnalysis
+    ? applyChecklistState(rawActiveAnalysis, checkedChecklistIds)
+    : null;
 
   useEffect(() => {
     if (view === 'intake' && !intakeDistressDismissed) {
       setShowIntakeDistress(detectDistressSignals(transcript));
     }
   }, [transcript, view, intakeDistressDismissed]);
+
+  // Swap cached analysis immediately (0ms) or translate on demand when language changes on Results.
+  useEffect(() => {
+    if (view !== 'analysis' || !baseAnalysisLang) return;
+    const sourceAnalysis = analysisByLangRef.current[baseAnalysisLang];
+    if (!sourceAnalysis) return;
+
+    if (analysisByLangRef.current[activeLangCode]) {
+      setIsTranslatingResult(false);
+      setResultTranslationError(null);
+      return;
+    }
+
+    const requestId = activeResultRequestRef.current + 1;
+    activeResultRequestRef.current = requestId;
+    setIsTranslatingResult(true);
+    setResultTranslationError(null);
+
+    void translateAnalysisResult(sourceAnalysis, selectedLanguage)
+      .then((translated) => {
+        if (activeResultRequestRef.current !== requestId) return;
+        setAnalysisByLang((prev) => ({
+          ...prev,
+          [activeLangCode]: translated,
+        }));
+      })
+      .catch((err) => {
+        if (activeResultRequestRef.current !== requestId) return;
+        const message =
+          err instanceof Error
+            ? err.message
+            : `Could not translate results to ${selectedLanguage.label}.`;
+        setResultTranslationError(message);
+      })
+      .finally(() => {
+        if (activeResultRequestRef.current !== requestId) return;
+        setIsTranslatingResult(false);
+      });
+  }, [view, activeLangCode, baseAnalysisLang, selectedLanguage]);
 
   const handleLocationGranted = (resolvedLocation: LocationContext) => {
     logFunctionCall('App.handleLocationGranted', {
@@ -150,7 +217,19 @@ export default function App() {
         distress_detected: data?.distress_detected,
       });
 
-      setAnalysis(data as LegalAnalysis);
+      const generatedAnalysis = data as LegalAnalysis;
+      const generatedLang = selectedLanguage.code.trim().toLowerCase();
+      const initialChecked: Record<string, boolean> = {};
+      for (const item of generatedAnalysis.evidence_checklist || []) {
+        initialChecked[item.id] = Boolean(item.checked);
+      }
+
+      activeResultRequestRef.current += 1;
+      setAnalysisByLang({ [generatedLang]: generatedAnalysis });
+      setBaseAnalysisLang(generatedLang);
+      setCheckedChecklistIds(initialChecked);
+      setIsTranslatingResult(false);
+      setResultTranslationError(null);
       setView('analysis');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
@@ -165,21 +244,21 @@ export default function App() {
 
   const handleToggleChecklist = (id: string) => {
     logFunctionCall('App.handleToggleChecklist', { id });
-    setAnalysis((prev) => {
-      if (!prev) return prev;
-      return {
-        ...prev,
-        evidence_checklist: prev.evidence_checklist.map((item) =>
-          item.id === id ? { ...item, checked: !item.checked } : item
-        ),
-      };
-    });
+    setCheckedChecklistIds((prev) => ({
+      ...prev,
+      [id]: !(prev[id] ?? false),
+    }));
   };
 
   const handleStartNewCase = () => {
     logFunctionCall('App.handleStartNewCase', {});
+    activeResultRequestRef.current += 1;
     setView('intake');
-    setAnalysis(null);
+    setAnalysisByLang({});
+    setBaseAnalysisLang(null);
+    setCheckedChecklistIds({});
+    setIsTranslatingResult(false);
+    setResultTranslationError(null);
     setTranscript('');
     setRecordedAudio(null);
     setEvidenceFile(null);
@@ -199,7 +278,28 @@ export default function App() {
 
   // Mandatory blocking first-screen gate until location permission succeeds.
   if (!location) {
-    return <LocationGate onLocationGranted={handleLocationGranted} />;
+    return (
+      <>
+        <LocationGate
+          onLocationGranted={handleLocationGranted}
+          onOpenSos={() => setSosOpen(true)}
+          onOpenLegalAid={() => setLegalAidOpen(true)}
+        />
+        <SosHelpModal
+          isOpen={sosOpen}
+          onClose={() => setSosOpen(false)}
+          location={null}
+          langCode={selectedLanguage.code}
+          onOpenLegalAid={() => setLegalAidOpen(true)}
+        />
+        <LegalAidModal
+          isOpen={legalAidOpen}
+          onClose={() => setLegalAidOpen(false)}
+          stateName={null}
+          langCode={selectedLanguage.code}
+        />
+      </>
+    );
   }
 
   return (
@@ -210,12 +310,15 @@ export default function App() {
         detectedState={location.state}
         onSelectLanguage={handleSelectLanguage}
         onLogoClick={handleLogoClick}
+        onOpenSos={() => setSosOpen(true)}
+        onOpenLegalAid={() => setLegalAidOpen(true)}
       />
 
       {view === 'intake' && showIntakeDistress && !intakeDistressDismissed && (
         <DistressBanner
-          title="Immediate Safety Support"
-          message="If you feel unsafe right now, tap a helpline for immediate free support."
+          title={t('ui.immediateSafetyTitle')}
+          message={t('ui.immediateSafetyMessage')}
+          langCode={selectedLanguage.code}
           dismissible
           onDismiss={() => setIntakeDistressDismissed(true)}
         />
@@ -223,11 +326,9 @@ export default function App() {
 
       {view === 'analysis' && analysis?.distress_detected && (
         <DistressBanner
-          title="Urgent Safety & Distress Support"
-          message={
-            analysis.distress_reason ||
-            'Harassment or retaliation detected. Tap a helpline for immediate free assistance.'
-          }
+          title={t('ui.urgentSupportTitle')}
+          message={analysis.distress_reason || t('ui.immediateSafetyMessage')}
+          langCode={selectedLanguage.code}
         />
       )}
 
@@ -252,9 +353,51 @@ export default function App() {
           analysis={analysis}
           selectedLanguage={selectedLanguage}
           location={location}
+          isTranslatingResult={isTranslatingResult}
+          resultTranslationError={resultTranslationError}
           onToggleChecklist={handleToggleChecklist}
           onStartNewCase={handleStartNewCase}
         />
+      )}
+
+      <SosHelpModal
+        isOpen={sosOpen}
+        onClose={() => setSosOpen(false)}
+        location={location}
+        langCode={selectedLanguage.code}
+        onOpenLegalAid={() => setLegalAidOpen(true)}
+      />
+      <LegalAidModal
+        isOpen={legalAidOpen}
+        onClose={() => setLegalAidOpen(false)}
+        stateName={location.state}
+        langCode={selectedLanguage.code}
+      />
+
+      {isTranslating && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-primary text-on-primary shadow-lg border border-outline-variant font-label text-label-md"
+        >
+          <span className="material-symbols-outlined text-[16px] animate-spin" aria-hidden="true">
+            progress_activity
+          </span>
+          <span>{t('header.translatingTo').replace('{language}', translatingLanguage)}</span>
+        </div>
+      )}
+
+      {!isTranslating && translationError && (
+        <div
+          role="alert"
+          title={translationError}
+          className="fixed bottom-4 right-4 z-50 max-w-sm inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-emergency-container text-emergency shadow-lg border border-emergency/40 font-label text-label-md"
+        >
+          <span className="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">
+            error
+          </span>
+          <span>{t('header.translationFailed').replace('{language}', translatingLanguage)}</span>
+        </div>
       )}
     </div>
   );

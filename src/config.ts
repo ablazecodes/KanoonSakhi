@@ -111,6 +111,7 @@ export const CONFIG = {
     disclaimerMr: 'एआय-सहाय्यित कायदेशीर माहिती, औपचारिक कायदेशीर प्रतिनिधित्व नाही.',
     totalSupportedLanguagesCount: 88,
     geoStorageKey: 'kanoonsakhi_last_location_v1',
+    uiTranslationsCacheKey: 'ui_translations_cache',
   },
 
   /**
@@ -120,6 +121,8 @@ export const CONFIG = {
   models: {
     primary: 'gemini-helium',
     thinkingLevel: 'low' as const,
+    translationModel: 'gemini-3.5-flash-lite',
+    translationThinkingLevel: 'minimal' as const,
     store: false,
     userAgent: 'aistudio-build',
   },
@@ -129,6 +132,9 @@ export const CONFIG = {
    */
   api: {
     analyzeEndpoint: '/api/analyze',
+    translateUiEndpoint: '/api/translate-ui',
+    translateResultEndpoint: '/api/translate-result',
+    translateLetterEndpoint: '/api/translate-letter',
     healthEndpoint: '/api/health',
     maxJsonBodySize: '25mb',
   },
@@ -417,6 +423,37 @@ export const CONFIG = {
   },
 
   /**
+   * Instant SOS & Crisis Help drawer configuration (accessible from every screen).
+   */
+  sos: {
+    sheBoxUrl: 'https://shebox.wcd.gov.in',
+    nalsaUrl: 'https://nalsa.gov.in',
+    instantHelpCards: [
+      {
+        id: 'osc',
+        title: 'One-Stop Crisis Centres (OSC)',
+        icon: 'local_hospital',
+        description:
+          'Sakhi One-Stop Centres offer free emergency medical care, shelter, police assistance, counselling, and legal help under one roof. Call 181 to locate the nearest OSC.',
+      },
+      {
+        id: 'dlsa-tlsc',
+        title: 'Nearest DLSA / TLSC Walk-In',
+        icon: 'account_balance',
+        description:
+          'Visit your District Legal Services Authority (DLSA) or Taluk Legal Services Committee (TLSC) court helpdesk for a free panel lawyer under Section 12, or call 15100.',
+      },
+      {
+        id: 'online-filing',
+        title: 'File Online (SHe-Box / NALSA)',
+        icon: 'language',
+        description:
+          'Submit workplace sexual harassment complaints confidentially at SHe-Box (shebox.wcd.gov.in) or request free legal representation at nalsa.gov.in.',
+      },
+    ],
+  },
+
+  /**
    * Keywords used for instant client-side distress guardrail screening before
    * the server-side Gemini analysis completes.
    */
@@ -603,3 +640,251 @@ export function getLanguageConfigByCode(code: string): SupportedLanguageConfig {
     CONFIG.supportedLanguages[0]
   );
 }
+
+/**
+ * Centralized flat English UI dictionary used as the single source of truth
+ * for strict JSON schema translation into any of KanoonSakhi's 88 languages.
+ * Keys map directly to visible labels across Header, Intake, Analysis, FAQs,
+ * Free Legal Aid Directory, and SOS & Instant Help drawer.
+ */
+export const UI_STRINGS_EN = {
+  'header.legalAidFull': 'Lawyers / Free Legal Aid',
+  'header.legalAidShort': 'Free Legal Aid',
+  'header.sos': 'SOS / Instant Help',
+  'header.translatingTo': 'Translating to {language}...',
+  'header.translationFailed': 'Could not translate UI to {language}. Showing English.',
+  'ui.disclaimer': 'AI-assisted legal information, not formal legal representation.',
+  'ui.hero': 'From workplace confusion to clear legal action in 3 steps',
+  'ui.step1': 'Speak or Upload',
+  'ui.step2': 'Understand & Structure',
+  'ui.step3': 'One-Tap Action',
+  'ui.voiceTitle': 'Voice Intake',
+  'ui.voiceSub':
+    'Speak naturally in any of 88 languages (auto-detected) — Hindi, Marathi, Hinglish, Tamil, Telugu, Bengali & more.',
+  'ui.tapToSpeak': 'Tap mic to speak',
+  'ui.listening': 'Listening...',
+  'ui.voiceReady': 'Audio note ready',
+  'ui.sampleLoaded': 'Sample loaded',
+  'ui.capturedLabel': 'Written / Sample Statement:',
+  'ui.quickPromptsLabel': 'Quick example prompts:',
+  'ui.promptWages': 'Unpaid wages',
+  'ui.promptHarassment': 'Manager harassment',
+  'ui.promptMaternity': 'Maternity leave denied',
+  'ui.uploadTitle': 'Upload Evidence',
+  'ui.uploadSub': 'Optional supporting screenshots, chats, or notices',
+  'ui.dropzoneText': 'Upload WhatsApp chat screenshot or notice image',
+  'ui.dropzoneHint': 'PNG, JPG, WEBP, or PDF up to 10 MB',
+  'ui.analyze': 'Analyze My Situation',
+  'ui.analyzing': 'Analyzing with grounded laws...',
+  'ui.orTypeHint': 'Or type your situation directly',
+  'ui.typePlaceholder': 'Describe what happened (dates, amounts, messages, workplace details)...',
+  'ui.planTitle': 'Your Legal Action Plan',
+  'ui.rightsTitle': '1. Plain-Language Rights Summary',
+  'ui.checklistTitle': '2. Evidence Checklist',
+  'ui.checklistSub': 'Preserve these items before escalating',
+  'ui.escalationTitle': '3. Escalation Path',
+  'ui.escalationSub': 'Exact sequence for fastest resolution',
+  'ui.outputsTitle': '4. Action Outputs',
+  'ui.tabLog': 'Incident Log',
+  'ui.tabLetter': 'Formal Draft Letter',
+  'ui.downloadPdf': 'Download PDF',
+  'ui.copyText': 'Copy / Download Text',
+  'ui.copied': 'Copied to Clipboard',
+  'ui.startNew': 'Start New Case',
+  'ui.urgentSupportTitle': 'Urgent Safety & Distress Support',
+  'ui.immediateSafetyTitle': 'Immediate Safety Support',
+  'ui.immediateSafetyMessage': 'If you feel unsafe right now, tap a helpline for immediate free support.',
+  'ui.helpline112': '112 Emergency',
+  'ui.helpline181': '181 Women Helpline',
+  'ui.helplineNcw': 'NCW 14490',
+  'ui.analyzedIntakeSummary': 'Analyzed Intake Summary',
+  'ui.detectedLabel': 'Detected:',
+  'ui.logDateTime': 'Date / Time',
+  'ui.logEventDescription': 'Event Description',
+  'ui.logSourceEvidence': 'Source / Evidence',
+  'ui.savedCountLabel': 'saved',
+  'ui.groundedInLabel': 'Grounded in:',
+  'ui.continueToAction': 'Continue to One-Tap Action →',
+  'ui.translatingResults': 'Translating results...',
+  'letter_language_label': 'Letter Language:',
+  'ui.translatingLetter': 'Translating letter...',
+  'ui.letterTranslateError': 'Could not translate letter. Please try again.',
+  'ui.retryBtn': 'Retry',
+  'legalAid.modalEyebrow': 'Always-Available Free Legal Aid Directory',
+  'legalAid.closeAria': 'Close legal aid directory',
+  'legalAid.title': 'Free Legal Aid & Advocates Near You',
+  'legalAid.showingPrefix': 'Showing National +',
+  'legalAid.showingSuffix': 'contacts',
+  'legalAid.filterLabel': 'Filter State / High Court:',
+  'legalAid.detectedTag': 'Detected',
+  'legalAid.fallbackOption': 'Other States / UTs — DLSA & TLSC Walk-In Fallback',
+  'legalAid.section12Label': 'Section 12 Eligibility:',
+  'legalAid.section12Note':
+    'Under Section 12 of the Legal Services Authorities Act, 1987, every woman in India is eligible for free legal aid regardless of income.',
+  'legalAid.nationalHeading': 'National Free Legal Aid & Helplines',
+  'legalAid.localHeadingSuffix': 'Counsels',
+  'legalAid.fallbackHeading': 'Local District Legal Services (DLSA / TLSC)',
+  'legalAid.fallbackGuidance':
+    'Visit your nearest District Legal Services Authority (DLSA) or Taluk Legal Services Committee (TLSC) court complex helpdesk for walk-in free panel lawyer assistance, or call NALSA toll-free on 15100.',
+  'legalAid.callBtn': 'Call',
+  'legalAid.callPrefix': 'Call',
+  'legalAid.callNalsaBtn': 'Call NALSA 15100',
+  'legalAid.copyBtn': 'Copy',
+  'legalAid.copiedBtn': 'Copied',
+  'legalAid.complaintCell': 'Complaint Cell',
+  'legalAid.chairperson': 'Chairperson',
+  'legalAid.tipPrefix':
+    'Tip: You can also request a free panel lawyer at your nearest DLSA / TLSC helpdesk or call NALSA on',
+  'legalAid.sourceDisclaimer':
+    'Public directory contacts sourced from official Vikaspedia / NALSA directories. Please verify current availability when calling.',
+  'legalAid.fee.proBonoMinimal': 'Pro bono / minimal fee',
+  'legalAid.fee.minimal': 'Minimal fee',
+  'legalAid.fee.proBono': 'Pro bono',
+  'legalAid.nalsa.name': 'NALSA Free Legal Aid Helpline',
+  'legalAid.nalsa.details': 'Toll-free helpline connecting women to free Panel Lawyers across India.',
+  'legalAid.nalsa.shortTag': 'Toll-Free Legal Aid',
+  'legalAid.ncw.name': 'NCW 24×7 Women Helpline',
+  'legalAid.ncw.details': 'National Commission for Women round-the-clock helpline & complaint cell.',
+  'legalAid.ncw.shortTag': 'NCW 24×7 Support',
+  'legalAid.w181.name': 'National Women Helpline',
+  'legalAid.w181.details': '24×7 toll-free crisis intervention and state support services.',
+  'legalAid.w181.shortTag': '24×7 Women Support',
+  'legalAid.e112.name': 'Emergency Response (India)',
+  'legalAid.e112.details': 'Immediate police, medical, or physical safety emergency.',
+  'legalAid.e112.shortTag': 'Police / Medical / Safety',
+  'legalAid.c1930.name': 'Cyber Crime / Online Harassment',
+  'legalAid.c1930.details': 'Report online harassment, cyberstalking, blackmail, or financial fraud.',
+  'legalAid.c1930.shortTag': 'Online Harassment / Cyber',
+  'sos.title': 'SOS & Instant Help',
+  'sos.subtitle':
+    'Free, confidential emergency & legal helplines across India — no login or intake needed.',
+  'sos.closeAria': 'Close SOS help drawer',
+  'sos.oneTapHeading': 'One-Tap Call Helplines',
+  'sos.copySectionTitle': 'Send an SOS Message to Family or a Trusted Contact',
+  'sos.copySectionWithLocation':
+    'Includes your detected region ({state}) and approximate map coordinates.',
+  'sos.copySectionNoLocation':
+    'Ready to paste into WhatsApp or SMS — add your current area before sending.',
+  'sos.copyBtn': 'Copy Help / Location Message',
+  'sos.copiedBtn': 'SOS Message Copied',
+  'sos.optionsHeading': 'Instant Support & Filing Options',
+  'sos.browseDirectoryLink': 'Browse Free Legal Aid & Lawyers Directory',
+  'sos.publicContactsFooter': 'Public emergency & official directory contacts.',
+  'sos.card.osc.title': 'One-Stop Crisis Centres (OSC)',
+  'sos.card.osc.description':
+    'Sakhi One-Stop Centres offer free emergency medical care, shelter, police assistance, counselling, and legal help under one roof. Call 181 to locate the nearest OSC.',
+  'sos.card.dlsa.title': 'Nearest DLSA / TLSC Walk-In',
+  'sos.card.dlsa.description':
+    'Visit your District Legal Services Authority (DLSA) or Taluk Legal Services Committee (TLSC) court helpdesk for a free panel lawyer under Section 12, or call 15100.',
+  'sos.card.online.title': 'File Online (SHe-Box / NALSA)',
+  'sos.card.online.description':
+    'Submit workplace sexual harassment complaints confidentially at SHe-Box (shebox.wcd.gov.in) or request free legal representation at nalsa.gov.in.',
+  'sos.msg.urgent': 'URGENT: I need immediate help. Please check on me or call me right away.',
+  'sos.msg.regionPrefix': 'Region / State:',
+  'sos.msg.approxLocationPrefix': 'Approx. Location:',
+  'sos.msg.missingLocation': 'Location: [Please add your current area/address before sending]',
+  'sos.msg.fallbackCall': 'If you cannot reach me, please contact Emergency 112 or Women Helpline 181.',
+  'faq.heading': 'Quick Legal Rights & FAQs',
+  'faq.subheading': 'Grounded plain-language answers & free legal aid for formal & gig-sector women',
+  'faq.showDirectoryLabel': 'View Free Legal Aid & Advocates Near You',
+  'faq.hideDirectoryLabel': 'Hide Free Legal Aid Directory',
+  'faq.ic.q': 'What if my company has fewer than 10 employees or no IC?',
+  'faq.ic.a':
+    'You are still protected under the POSH Act, 2013. If your workplace has under 10 staff, no Internal Committee, is informal/gig work, or the complaint is against the owner directly, file with the Local Committee (District Officer) or via SHe-Box.',
+  'faq.ic.source': 'POSH Act, 2013',
+  'faq.fnf.q': 'What if my employer refuses to pay my final settlement after I resign?',
+  'faq.fnf.a':
+    'Under the Code on Wages, 2019, earned wages must be paid within 2 working days of resignation, dismissal, or termination. Send a written demand requesting acknowledgment and, if unpaid, file a claim with the Labour Commissioner (3-year window).',
+  'faq.fnf.source': 'Code on Wages, 2019',
+  'faq.whatsapp.q': 'What if I only have WhatsApp chats and no formal written contract?',
+  'faq.whatsapp.a':
+    'Save clear screenshots showing phone numbers/names, dates, and timestamps before deleting anything or leaving groups. Pair them with UPI/bank payout proof, call logs, shift photos, app screens, and witness names.',
+  'faq.whatsapp.source': 'Evidence Guide',
+  'faq.retaliation.q': 'What if HR ignores my complaint or retaliates against me?',
+  'faq.retaliation.a':
+    'You can request interim relief under the POSH Act (transfer, up to 3 months paid leave, or blocking appraisal interference). Log every ignored message or shift cut and escalate to the Local Committee, SHe-Box, Labour Commissioner, or NCW (14490).',
+  'faq.retaliation.source': 'POSH Act, 2013',
+  'faq.section12.q': 'How do I get a free lawyer under Section 12 of the Legal Services Authorities Act, 1987?',
+  'faq.section12.a':
+    'Every woman in India is eligible for free legal aid regardless of income. Call NALSA toll-free on 15100 to connect with Panel Lawyers, apply online at nalsa.gov.in, or walk into your nearest District Legal Services Authority (DLSA) / Taluk Legal Services Committee (TLSC) helpdesk.',
+  'faq.section12.source': 'Legal Services Authorities Act, 1987',
+  'faq.helplines.q': 'When should I use SHe-Box, Labour Commissioner, NCW, NALSA (15100), or 112 / 181?',
+  'faq.helplines.a':
+    'Tap 112 for immediate danger; 181 for 24×7 women distress help; 15100 for free NALSA lawyers; 1930 for cyber crime/online harassment; SHe-Box for workplace harassment complaints; Labour Commissioner for wage/overtime (2×)/maternity claims; and NCW (14490) for severe inaction or retaliation.',
+  'faq.helplines.source': 'Escalation Matrix',
+} as const;
+
+export type UiStringKey = keyof typeof UI_STRINGS_EN;
+export type UiDictionary = Record<UiStringKey, string>;
+
+/**
+ * Priority UI keys rendered immediately on the visible screen (header,
+ * disclaimer, hero, 3-step bar, Voice Intake, Upload Evidence, and Analysis
+ * headings). Translated first via the fast string-array batch.
+ */
+export const UI_PRIORITY_KEYS: UiStringKey[] = (Object.keys(UI_STRINGS_EN) as UiStringKey[]).filter(
+  (key) => key.startsWith('header.') || key.startsWith('ui.') || key === 'letter_language_label'
+);
+
+/**
+ * Background UI keys for on-demand drawers (SOS drawer, Free Legal Aid
+ * directory, and Quick Legal Rights & FAQs). Fetched in parallel and merged
+ * silently into React state and `localStorage`.
+ */
+export const UI_BACKGROUND_KEYS: UiStringKey[] = (Object.keys(UI_STRINGS_EN) as UiStringKey[]).filter(
+  (key) => !key.startsWith('header.') && !key.startsWith('ui.') && key !== 'letter_language_label'
+);
+
+/**
+ * Static Hindi overrides for Results screen headings, incident log table
+ * columns, saved counter, and emergency distress banner labels.
+ */
+export const UI_STRINGS_HI_RESULTS: Partial<UiDictionary> = {
+  'ui.planTitle': 'आपकी कानूनी कार्य योजना',
+  'ui.urgentSupportTitle': 'तत्काल सुरक्षा एवं सहायता',
+  'ui.immediateSafetyTitle': 'तुरंत सुरक्षा सहायता',
+  'ui.immediateSafetyMessage': 'यदि आप अभी असुरक्षित महसूस कर रही हैं, तो निःशुल्क सहायता के लिए हेल्पलाइन पर टैप करें।',
+  'ui.helpline112': '112 आपातकालीन',
+  'ui.helpline181': '181 महिला हेल्पलाइन',
+  'ui.helplineNcw': 'NCW 14490',
+  'ui.analyzedIntakeSummary': 'विश्लेषित विवरण का सारांश',
+  'ui.detectedLabel': 'पहचानी गई भाषा:',
+  'ui.logDateTime': 'दिनांक / समय',
+  'ui.logEventDescription': 'घटना का विवरण',
+  'ui.logSourceEvidence': 'स्रोत / प्रमाण',
+  'ui.savedCountLabel': 'सहेजे गए',
+  'ui.groundedInLabel': 'आधारित कानून:',
+  'ui.continueToAction': 'वन-टैप एक्शन पर जाएँ →',
+  'ui.translatingResults': 'परिणाम अनुवाद हो रहे हैं...',
+  'letter_language_label': 'पत्र की भाषा:',
+  'ui.translatingLetter': 'पत्र का अनुवाद हो रहा है...',
+  'ui.letterTranslateError': 'पत्र का अनुवाद नहीं हो सका। कृपया पुनः प्रयास करें।',
+  'ui.retryBtn': 'पुनः प्रयास करें',
+};
+
+/**
+ * Static Marathi overrides for Results screen headings, incident log table
+ * columns, saved counter, and emergency distress banner labels.
+ */
+export const UI_STRINGS_MR_RESULTS: Partial<UiDictionary> = {
+  'ui.planTitle': 'तुमची कायदेशीर कृती योजना',
+  'ui.urgentSupportTitle': 'तात्काळ सुरक्षा आणि आपत्कालीन मदत',
+  'ui.immediateSafetyTitle': 'त्वरित सुरक्षा मदत',
+  'ui.immediateSafetyMessage': 'तुम्हाला सध्या असुरक्षित वाटत असल्यास, मोफत मदतीसाठी हेल्पलाइनवर टॅप करा.',
+  'ui.helpline112': '112 आपत्कालीन',
+  'ui.helpline181': '181 महिला हेल्पलाइन',
+  'ui.helplineNcw': 'NCW 14490',
+  'ui.analyzedIntakeSummary': 'विश्लेषण केलेल्या तक्रारीचा सारांश',
+  'ui.detectedLabel': 'ओळखलेली भाषा:',
+  'ui.logDateTime': 'दिनांक / वेळ',
+  'ui.logEventDescription': 'घटनेचे वर्णन',
+  'ui.logSourceEvidence': 'स्रोत / पुरावा',
+  'ui.savedCountLabel': 'जतन केलेले',
+  'ui.groundedInLabel': 'आधारित कायदे:',
+  'ui.continueToAction': 'वन-टॅप कृतीकडे जा →',
+  'ui.translatingResults': 'निकाल भाषांतरित होत आहेत...',
+  'letter_language_label': 'पत्राची भाषा:',
+  'ui.translatingLetter': 'पत्राचे भाषांतर होत आहे...',
+  'ui.letterTranslateError': 'पत्राचे भाषांतर करता आले नाही. कृपया पुन्हा प्रयत्न करा.',
+  'ui.retryBtn': 'पुन्हा प्रयत्न करा',
+};

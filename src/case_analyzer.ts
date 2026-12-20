@@ -18,14 +18,14 @@
  * - Distress detection flagging harassment, intimidation, or safety threats.
  */
 
-import { CONFIG, getLanguageConfigByCode } from './config';
+import { CONFIG, getLanguageConfigByCode } from './config.ts';
 import {
   generateStructuredMultimodalJson,
   type GeminiInputBlock,
-} from './gemini_client';
-import { loadKnowledgeBase } from './knowledge_base';
-import { logFunctionCall, logInfo } from './logger';
-import type { AnalyzeCaseRequest, LegalAnalysis } from './types';
+} from './gemini_client.ts';
+import { loadKnowledgeBase } from './knowledge_base.ts';
+import { logFunctionCall, logInfo } from './logger.ts';
+import type { AnalyzeCaseRequest, LegalAnalysis } from './types.ts';
 
 /**
  * Strict JSON Schema enforcing the KanoonSakhi grounded legal analysis shape.
@@ -54,13 +54,13 @@ export const LEGAL_ANALYSIS_SCHEMA: Record<string, unknown> = {
     distress_reason: {
       type: 'string',
       description:
-        'One calm, concise sentence explaining why emergency helpline support is displayed when distress_detected is true.',
+        'One calm, concise sentence written in the user selected language explaining why emergency helpline support is displayed when distress_detected is true.',
     },
     plain_language_summary: {
       type: 'array',
       items: { type: 'string' },
       description:
-        '3 to 4 crisp plain-language rights bullets written in the user selected language (or English if not specified), grounded strictly in the provided knowledge base.',
+        '3 to 4 crisp plain-language rights bullets written strictly in the user selected language, grounded strictly in the provided knowledge base.',
     },
     applicable_law_mapping: {
       type: 'array',
@@ -69,11 +69,11 @@ export const LEGAL_ANALYSIS_SCHEMA: Record<string, unknown> = {
         properties: {
           act: {
             type: 'string',
-            description: 'Exact act name from the grounded knowledge base only.',
+            description: 'Exact act name from the grounded knowledge base only (keep official Act title accurate).',
           },
           relevance: {
             type: 'string',
-            description: 'Plain-language reason this law applies based strictly on the provided documents.',
+            description: 'Plain-language reason this law applies written in the user selected language, based strictly on the provided documents.',
           },
           citation_label: {
             type: 'string',
@@ -90,7 +90,10 @@ export const LEGAL_ANALYSIS_SCHEMA: Record<string, unknown> = {
         type: 'object',
         properties: {
           id: { type: 'string' },
-          label: { type: 'string' },
+          label: {
+            type: 'string',
+            description: 'Actionable evidence item written strictly in the user selected language.',
+          },
           checked: {
             type: 'boolean',
             description: 'True only if the user already provided this item in the current intake.',
@@ -98,7 +101,7 @@ export const LEGAL_ANALYSIS_SCHEMA: Record<string, unknown> = {
         },
         required: ['id', 'label', 'checked'],
       },
-      description: '4 specific evidence items to preserve before escalating.',
+      description: '4 specific evidence items to preserve before escalating, written in the user selected language.',
     },
     escalation_path: {
       type: 'array',
@@ -106,12 +109,18 @@ export const LEGAL_ANALYSIS_SCHEMA: Record<string, unknown> = {
         type: 'object',
         properties: {
           step: { type: 'integer' },
-          title: { type: 'string' },
-          description: { type: 'string' },
+          title: {
+            type: 'string',
+            description: 'Step heading written strictly in the user selected language.',
+          },
+          description: {
+            type: 'string',
+            description: 'Practical action description written strictly in the user selected language.',
+          },
         },
         required: ['step', 'title', 'description'],
       },
-      description: 'Ordered 3-step escalation path tailored to formal vs <10 employees/gig sector.',
+      description: 'Ordered 3-step escalation path written in the user selected language, tailored to formal vs <10 employees/gig sector.',
     },
     incident_log: {
       type: 'array',
@@ -120,12 +129,15 @@ export const LEGAL_ANALYSIS_SCHEMA: Record<string, unknown> = {
         properties: {
           date_time: {
             type: 'string',
-            description: 'Date/time extracted from voice/text/screenshot or concise label like "Recent".',
+            description: 'Date/time extracted from voice/text/screenshot or concise label written in the user selected language.',
           },
-          event: { type: 'string' },
+          event: {
+            type: 'string',
+            description: 'Clear factual event description written strictly in the user selected language.',
+          },
           source: {
             type: 'string',
-            description: 'Short label: WhatsApp, Voice Note, App Log, HR Email, Notice PDF, etc.',
+            description: 'Short evidence source label written in the user selected language (e.g. WhatsApp, voice note, app log, notice PDF).',
           },
           source_variant: {
             type: 'string',
@@ -134,7 +146,7 @@ export const LEGAL_ANALYSIS_SCHEMA: Record<string, unknown> = {
         },
         required: ['date_time', 'event', 'source', 'source_variant'],
       },
-      description: '3 to 5 chronological incident entries extracted directly from the inputs.',
+      description: '3 to 5 chronological incident entries written in the user selected language.',
     },
     formal_draft_letter: {
       type: 'object',
@@ -218,7 +230,7 @@ export function buildGroundedSystemInstruction(
     `IMPORTANT DISCLAIMER: You provide AI-assisted legal information, not formal legal representation.`,
     `STRICT ZERO-HALLUCINATION RULE: Ground every single legal statement, timeline, threshold, and citation STRICTLY in the GROUNDED SOURCE DOCUMENTS provided below. Do NOT invent section numbers, case citations, statutory penalties, or legal rules that are not explicitly written inside those documents.`,
     `LOCATION CONTEXT: The user is located in ${stateName || 'India'}. Tailor escalation guidance practically (e.g., Local Committee / District Officer for <10 employees, gig/platform, or complaints against the owner; Labour Commissioner for wage/final-settlement claims).`,
-    `LANGUAGE RULE: Write \`plain_language_summary\` in ${targetLanguageLabel}. Write \`formal_draft_letter.english\` in clear formal English. Write \`formal_draft_letter.vernacular\` in ${targetLanguageLabel === 'English' ? 'Hindi (हिन्दी) in Devanagari script' : `${targetLanguageLabel} in its native script`}. Keep \`applicable_law_mapping\`, \`evidence_checklist\`, \`escalation_path\`, and \`incident_log\` concise and easy to read.`,
+    `STRICT LANGUAGE RULE: Write EVERY SINGLE user-facing field in ${targetLanguageLabel} in its native script — including \`title\`, \`heard_statement\`, \`distress_reason\`, EVERY item in \`plain_language_summary\`, \`applicable_law_mapping[].relevance\`, EVERY \`evidence_checklist[].label\`, EVERY \`escalation_path[].title\` and \`escalation_path[].description\`, and EVERY \`incident_log[].date_time\`, \`incident_log[].event\`, and \`incident_log[].source\`. Do NOT leave English sentences in those fields when ${targetLanguageLabel} is non-English. Write \`formal_draft_letter.english\` in clear formal English. Write \`formal_draft_letter.vernacular\` in ${targetLanguageLabel === 'English' ? 'Hindi (हिन्दी) in Devanagari script' : `${targetLanguageLabel} in its native script`}. Keep phone numbers (112, 181, 14490, 15100, 1930), URLs, emails, monetary amounts, and official Indian Act names accurate.`,
     `SAFETY GUARDRAIL: Set \`distress_detected\` to true whenever the voice note, typed statement, or uploaded screenshot/PDF mentions sexual harassment, late-night intimidating messages, threats, coercion, retaliation, shift-cutting threats, stalking, violence, or unsafe conditions.`,
     `MULTIMODAL EXTRACTION: If an audio blob is attached, listen directly and accurately capture what was said in \`heard_statement\` and extract events/amounts/dates into \`incident_log\`. If an image or PDF is attached, extract visible dates, messages, names, amounts, threats, or notices directly into \`incident_log\`.`,
     `VERIFIED HELPLINES & LEGAL AID: Emergency Response ${CONFIG.helplines[0].phone}, Women Helpline ${CONFIG.helplines[1].phone}, NCW 24×7 ${CONFIG.helplines[2].phone} (complaintcell-ncw@nic.in), NALSA Free Legal Aid 15100 (nalsa.gov.in — free for every woman in India under Section 12 of the Legal Services Authorities Act, 1987), Cyber Crime 1930.`,
@@ -301,8 +313,8 @@ export function buildMultimodalInputBlocks(reqBody: AnalyzeCaseRequest): GeminiI
 
   const langInfo = getLanguageConfigByCode(reqBody.language?.code || 'en');
   const promptLines: string[] = [
-    `Target summary language: ${langInfo.label} (${langInfo.code}).`,
-    `Target vernacular draft letter language: ${
+    `MANDATORY OUTPUT LANGUAGE for ALL user-facing JSON fields (title, heard_statement, distress_reason, plain_language_summary, applicable_law_mapping.relevance, evidence_checklist.label, escalation_path.title/description, incident_log.date_time/event/source): ${langInfo.label} (${langInfo.code}).`,
+    `Keep \`formal_draft_letter\` bilingual: \`english\` in formal English and \`vernacular\` in ${
       langInfo.code === 'en' ? 'Hindi (hi)' : `${langInfo.label} (${langInfo.code})`
     }.`,
   ];

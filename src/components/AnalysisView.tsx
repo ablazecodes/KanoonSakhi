@@ -13,10 +13,13 @@
  * - Step 3 sticky export bar powered by `src/export_service.ts` (PDF, Copy, TXT, New Case).
  */
 
-import { useState } from 'react';
-import { getUiStrings } from '../data/locales';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { getLanguageConfigByCode } from '../config';
+import { useUiTranslations } from '../ui_translator';
 import {
   getFormattedDraftLetter,
+  isDraftLikelyEnglish,
+  translateDraftLetter,
   type DraftLanguageMode,
 } from '../draft_generator';
 import {
@@ -29,12 +32,19 @@ import { FaqDrawer } from '../faq_drawer';
 import { normalizeIncidentLog } from '../incident_log';
 import { LegalAidDirectoryCard } from '../legal_aid_directory';
 import { logFunctionCall } from '../logger';
-import type { LegalAnalysis, LocationContext, SelectedLanguage } from '../types';
+import type {
+  DraftLetterVersion,
+  LegalAnalysis,
+  LocationContext,
+  SelectedLanguage,
+} from '../types';
 
 interface AnalysisViewProps {
   analysis: LegalAnalysis;
   selectedLanguage: SelectedLanguage;
   location: LocationContext | null;
+  isTranslatingResult?: boolean;
+  resultTranslationError?: string | null;
   onToggleChecklist: (id: string) => void;
   onStartNewCase: () => void;
 }
@@ -51,15 +61,234 @@ export function AnalysisView({
   analysis,
   selectedLanguage,
   location,
+  isTranslatingResult = false,
+  resultTranslationError = null,
   onToggleChecklist,
   onStartNewCase,
 }: AnalysisViewProps) {
-  const t = getUiStrings(selectedLanguage.code);
+  const { ui: t, t: tx } = useUiTranslations(selectedLanguage.code);
   const [activeTab, setActiveTab] = useState<'log' | 'letter'>('log');
   const [draftMode, setDraftMode] = useState<DraftLanguageMode>(
     selectedLanguage.code === 'en' ? 'english' : 'vernacular'
   );
   const [copied, setCopied] = useState(false);
+  const [highlightActionOutputs, setHighlightActionOutputs] = useState(false);
+  const actionOutputsRef = useRef<HTMLElement>(null);
+  const highlightTimerRef = useRef<number | null>(null);
+  const draftRequestIdRef = useRef(0);
+  const inFlightDraftLangsRef = useRef<Set<string>>(new Set());
+
+  // Normalized source English draft (stable across header language switches for the same case).
+  const englishLetter = useMemo(
+    () => getFormattedDraftLetter(analysis, 'english'),
+    [
+      analysis.formal_draft_letter?.english?.to,
+      analysis.formal_draft_letter?.english?.subject,
+      (analysis.formal_draft_letter?.english?.body || []).join('\n'),
+    ]
+  );
+
+  // Stable key identifying the current case's English draft letter.
+  const caseDraftKey = useMemo(
+    () => `${englishLetter.to}\n${englishLetter.subject}\n${englishLetter.body.join('\n')}`,
+    [englishLetter]
+  );
+
+  // Determine which vernacular language the second toggle represents.
+  const targetVernacularLang = useMemo(() => {
+    if (selectedLanguage.code !== 'en') {
+      const cfg = getLanguageConfigByCode(selectedLanguage.code);
+      return {
+        code: selectedLanguage.code.toLowerCase(),
+        label: selectedLanguage.label || cfg.label,
+        nativeLabel: selectedLanguage.nativeLabel || cfg.native || selectedLanguage.label,
+      };
+    }
+    const existingCode = (analysis.formal_draft_letter?.vernacular?.language_code || '')
+      .trim()
+      .toLowerCase();
+    if (existingCode && existingCode !== 'en') {
+      const cfg = getLanguageConfigByCode(existingCode);
+      return {
+        code: existingCode,
+        label: cfg.label,
+        nativeLabel:
+          analysis.formal_draft_letter?.vernacular?.language_label || cfg.native || cfg.label,
+      };
+    }
+    const fallbackHi = getLanguageConfigByCode('hi');
+    return {
+      code: fallbackHi.code,
+      label: fallbackHi.label,
+      nativeLabel: fallbackHi.native,
+    };
+  }, [
+    selectedLanguage.code,
+    selectedLanguage.label,
+    selectedLanguage.nativeLabel,
+    analysis.formal_draft_letter?.vernacular?.language_code,
+    analysis.formal_draft_letter?.vernacular?.language_label,
+  ]);
+
+  const [draftByLang, setDraftByLang] = useState<Record<string, DraftLetterVersion>>(() => {
+    const seeded: Record<string, DraftLetterVersion> = { en: englishLetter };
+    const candidate = analysis.formal_draft_letter?.vernacular;
+    const candidateCode = (candidate?.language_code || '').trim().toLowerCase();
+    if (
+      candidate &&
+      candidateCode &&
+      candidateCode !== 'en' &&
+      !isDraftLikelyEnglish(candidate, englishLetter, candidateCode)
+    ) {
+      seeded[candidateCode] = {
+        ...candidate,
+        language_code: candidateCode,
+        language_label: candidate.language_label || getLanguageConfigByCode(candidateCode).native,
+        to: (candidate.to || '').trim(),
+        subject: (candidate.subject || '').trim(),
+        body: (candidate.body || []).map((p) => p.trim()).filter(Boolean),
+      };
+    }
+    return seeded;
+  });
+  const [draftLoadingLang, setDraftLoadingLang] = useState<string | null>(null);
+  const [draftErrorByLang, setDraftErrorByLang] = useState<Record<string, string>>({});
+  const lastCaseDraftKeyRef = useRef(caseDraftKey);
+
+  // Reset per-language draft cache only when a brand-new case draft arrives.
+  useEffect(() => {
+    if (lastCaseDraftKeyRef.current === caseDraftKey) return;
+    lastCaseDraftKeyRef.current = caseDraftKey;
+    draftRequestIdRef.current += 1;
+    inFlightDraftLangsRef.current.clear();
+    const seeded: Record<string, DraftLetterVersion> = { en: englishLetter };
+    const candidate = analysis.formal_draft_letter?.vernacular;
+    const candidateCode = (candidate?.language_code || '').trim().toLowerCase();
+    if (
+      candidate &&
+      candidateCode &&
+      candidateCode !== 'en' &&
+      !isDraftLikelyEnglish(candidate, englishLetter, candidateCode)
+    ) {
+      seeded[candidateCode] = {
+        ...candidate,
+        language_code: candidateCode,
+        language_label: candidate.language_label || getLanguageConfigByCode(candidateCode).native,
+        to: (candidate.to || '').trim(),
+        subject: (candidate.subject || '').trim(),
+        body: (candidate.body || []).map((p) => p.trim()).filter(Boolean),
+      };
+    }
+    setDraftByLang(seeded);
+    setDraftLoadingLang(null);
+    setDraftErrorByLang({});
+  }, [caseDraftKey, englishLetter, analysis.formal_draft_letter?.vernacular]);
+
+  // Absorb valid translated vernacular drafts coming from parent analysisByLang without refetching.
+  useEffect(() => {
+    const candidate = analysis.formal_draft_letter?.vernacular;
+    const candidateCode = (candidate?.language_code || '').trim().toLowerCase();
+    if (!candidate || !candidateCode || candidateCode === 'en') return;
+    if (isDraftLikelyEnglish(candidate, englishLetter, candidateCode)) return;
+
+    setDraftByLang((prev) => {
+      if (
+        prev[candidateCode] &&
+        !isDraftLikelyEnglish(prev[candidateCode], englishLetter, candidateCode)
+      ) {
+        return prev;
+      }
+      return {
+        ...prev,
+        [candidateCode]: {
+          ...candidate,
+          language_code: candidateCode,
+          language_label:
+            candidate.language_label || getLanguageConfigByCode(candidateCode).native,
+          to: (candidate.to || '').trim(),
+          subject: (candidate.subject || '').trim(),
+          body: (candidate.body || []).map((p) => p.trim()).filter(Boolean),
+        },
+      };
+    });
+    setDraftErrorByLang((prev) => {
+      if (!prev[candidateCode]) return prev;
+      const next = { ...prev };
+      delete next[candidateCode];
+      return next;
+    });
+  }, [analysis.formal_draft_letter?.vernacular, englishLetter]);
+
+  useEffect(() => {
+    setDraftMode(selectedLanguage.code === 'en' ? 'english' : 'vernacular');
+  }, [selectedLanguage.code]);
+
+  useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current !== null) {
+        window.clearTimeout(highlightTimerRef.current);
+      }
+    };
+  }, []);
+
+  const requestLetterTranslation = useCallback(
+    async (target: { code: string; label: string; nativeLabel: string }) => {
+      const code = target.code.toLowerCase();
+      if (!code || code === 'en') return;
+      if (inFlightDraftLangsRef.current.has(code)) return;
+
+      const requestId = ++draftRequestIdRef.current;
+      inFlightDraftLangsRef.current.add(code);
+      setDraftLoadingLang(code);
+      setDraftErrorByLang((prev) => {
+        if (!prev[code]) return prev;
+        const next = { ...prev };
+        delete next[code];
+        return next;
+      });
+
+      try {
+        const translated = await translateDraftLetter(englishLetter, target);
+        if (isDraftLikelyEnglish(translated, englishLetter, code)) {
+          throw new Error(`Received untranslated letter for ${target.label}. Please retry.`);
+        }
+        setDraftByLang((prev) => ({ ...prev, [code]: translated }));
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : 'Could not translate letter. Please try again.';
+        setDraftErrorByLang((prev) => ({ ...prev, [code]: message }));
+      } finally {
+        inFlightDraftLangsRef.current.delete(code);
+        if (draftRequestIdRef.current === requestId) {
+          setDraftLoadingLang((curr) => (curr === code ? null : curr));
+        }
+      }
+    },
+    [englishLetter]
+  );
+
+  const cachedVernacularDraft = draftByLang[targetVernacularLang.code];
+  const hasValidVernacularDraft =
+    Boolean(cachedVernacularDraft) &&
+    !isDraftLikelyEnglish(cachedVernacularDraft, englishLetter, targetVernacularLang.code);
+
+  // Trigger fast letter translation whenever the vernacular tab is active (or global language changes while viewing the letter)
+  // and draftByLang[targetVernacularLang.code] is missing or still English.
+  useEffect(() => {
+    if (draftMode !== 'vernacular') return;
+    if (hasValidVernacularDraft) return;
+    if (draftErrorByLang[targetVernacularLang.code]) return;
+    if (activeTab !== 'letter' && selectedLanguage.code === 'en') return;
+    void requestLetterTranslation(targetVernacularLang);
+  }, [
+    draftMode,
+    activeTab,
+    selectedLanguage.code,
+    hasValidVernacularDraft,
+    draftErrorByLang,
+    targetVernacularLang,
+    requestLetterTranslation,
+  ]);
 
   const checklist = analysis.evidence_checklist || [];
   const totalChecklist = checklist.length;
@@ -72,13 +301,57 @@ export function AnalysisView({
     .join(' • ');
 
   const incidentRows = normalizeIncidentLog(analysis.incident_log);
-  const activeLetter = getFormattedDraftLetter(analysis, draftMode);
-  const vernacularLabel =
-    analysis.formal_draft_letter?.vernacular?.language_label || 'हिन्दी';
+  const vernacularLabel = targetVernacularLang.nativeLabel;
+  const activeLetter: DraftLetterVersion | null =
+    draftMode === 'english'
+      ? draftByLang.en || englishLetter
+      : hasValidVernacularDraft
+      ? cachedVernacularDraft
+      : null;
+  const activeLetterError =
+    draftMode === 'vernacular' && !hasValidVernacularDraft
+      ? draftErrorByLang[targetVernacularLang.code] || null
+      : null;
+
+  const handleSelectVernacularDraft = () => {
+    setDraftMode('vernacular');
+    if (!hasValidVernacularDraft) {
+      setDraftErrorByLang((prev) => {
+        if (!prev[targetVernacularLang.code]) return prev;
+        const next = { ...prev };
+        delete next[targetVernacularLang.code];
+        return next;
+      });
+      void requestLetterTranslation(targetVernacularLang);
+    }
+  };
+
+  const handleRetryLetterTranslation = () => {
+    logFunctionCall('AnalysisView.handleRetryLetterTranslation', {
+      code: targetVernacularLang.code,
+    });
+    void requestLetterTranslation(targetVernacularLang);
+  };
+
+  const handleJumpToOneTapAction = () => {
+    logFunctionCall('AnalysisView.handleJumpToOneTapAction', {});
+    setActiveTab('letter');
+    setHighlightActionOutputs(true);
+    if (highlightTimerRef.current !== null) {
+      window.clearTimeout(highlightTimerRef.current);
+    }
+    highlightTimerRef.current = window.setTimeout(() => {
+      setHighlightActionOutputs(false);
+      highlightTimerRef.current = null;
+    }, 1800);
+    window.requestAnimationFrame(() => {
+      actionOutputsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  };
 
   const handleCopy = async () => {
     logFunctionCall('AnalysisView.handleCopy', { draftMode });
-    const text = buildActionPlanText(analysis, draftMode, location);
+    const text = buildActionPlanText(analysis, draftMode, location, activeLetter);
     const ok = await copyPlanToClipboard(text);
     if (ok) {
       setCopied(true);
@@ -90,7 +363,7 @@ export function AnalysisView({
 
   const handleDownloadText = () => {
     logFunctionCall('AnalysisView.handleDownloadText', { draftMode });
-    const text = buildActionPlanText(analysis, draftMode, location);
+    const text = buildActionPlanText(analysis, draftMode, location, activeLetter);
     downloadPlainTextFile(text);
   };
 
@@ -101,45 +374,75 @@ export function AnalysisView({
 
   return (
     <>
-      <main className="flex-1 max-w-5xl w-full mx-auto px-md md:px-xl py-lg md:py-xl flex flex-col gap-lg pb-28">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-md md:px-xl py-lg md:py-xl flex flex-col gap-lg pb-32">
         {/* Progress & Grounded Badge */}
         <section className="flex flex-col gap-md">
           <nav
             aria-label="Case progress"
-            className="grid grid-cols-3 gap-xs md:gap-sm bg-surface-container p-xs rounded border border-outline-variant"
+            className="w-full max-w-4xl mx-auto grid grid-cols-3 gap-1.5 md:gap-2 bg-surface-container p-1.5 rounded border border-outline-variant"
           >
-            <div className="flex items-center justify-center gap-xs md:gap-sm px-sm md:px-md py-xs md:py-sm rounded-sm text-on-surface-variant min-w-0">
+            <div className="flex items-center justify-center gap-1.5 md:gap-2 px-2.5 md:px-4 py-1.5 md:py-2 rounded-sm text-on-surface-variant min-w-0">
               <span className="w-5 h-5 md:w-6 md:h-6 rounded-full bg-verified text-on-verified font-label text-label-sm md:text-label-md flex items-center justify-center shrink-0">
                 <span className="material-symbols-outlined text-[13px] md:text-[14px]" aria-hidden="true">
                   check
                 </span>
               </span>
-              <span className="font-label text-label-sm md:text-label-lg leading-tight truncate">
+              <span className="font-label text-xs md:text-sm leading-snug text-center">
                 {t.step1}
               </span>
             </div>
-            <div className="flex items-center justify-center gap-xs md:gap-sm px-sm md:px-md py-xs md:py-sm rounded-sm bg-primary text-on-primary min-w-0">
+            <div className="flex items-center justify-center gap-1.5 md:gap-2 px-2.5 md:px-4 py-1.5 md:py-2 rounded-sm bg-primary text-on-primary min-w-0">
               <span className="w-5 h-5 md:w-6 md:h-6 rounded-full bg-accent text-on-accent font-label text-label-sm md:text-label-md flex items-center justify-center shrink-0 tabular-nums">
                 2
               </span>
-              <span className="font-label text-label-sm md:text-label-lg leading-tight truncate">
+              <span className="font-label text-xs md:text-sm leading-snug text-center">
                 {t.step2}
               </span>
             </div>
-            <div className="flex items-center justify-center gap-xs md:gap-sm px-sm md:px-md py-xs md:py-sm rounded-sm bg-primary-container text-on-primary-container min-w-0">
+            <button
+              type="button"
+              onClick={handleJumpToOneTapAction}
+              className="flex items-center justify-center gap-1.5 md:gap-2 px-2.5 md:px-4 py-1.5 md:py-2 rounded-sm bg-primary-container text-on-primary-container min-w-0 hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors cursor-pointer"
+            >
               <span className="w-5 h-5 md:w-6 md:h-6 rounded-full bg-primary text-on-primary font-label text-label-sm md:text-label-md flex items-center justify-center shrink-0 tabular-nums">
                 3
               </span>
-              <span className="font-label text-label-sm md:text-label-lg leading-tight truncate">
+              <span className="font-label text-xs md:text-sm leading-snug text-center">
                 {t.step3}
               </span>
-            </div>
+            </button>
           </nav>
 
           <div className="flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-xs md:gap-md">
-            <h1 className="font-headline text-headline-md-mobile md:text-headline-md text-on-surface">
-              {analysis.title || t.planTitle}
-            </h1>
+            <div className="flex flex-wrap items-center gap-sm">
+              <h1 className="font-headline text-headline-md-mobile md:text-headline-md text-on-surface">
+                {analysis.title || tx('ui.planTitle')}
+              </h1>
+              {isTranslatingResult && (
+                <span
+                  role="status"
+                  aria-live="polite"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container border border-primary/20 font-label text-label-sm whitespace-nowrap"
+                >
+                  <span className="material-symbols-outlined text-[14px] animate-spin" aria-hidden="true">
+                    progress_activity
+                  </span>
+                  <span>{tx('ui.translatingResults')}</span>
+                </span>
+              )}
+              {!isTranslatingResult && resultTranslationError && (
+                <span
+                  role="alert"
+                  title={resultTranslationError}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emergency-container text-emergency border border-emergency/30 font-label text-label-sm whitespace-nowrap"
+                >
+                  <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+                    error
+                  </span>
+                  <span>Translation failed — showing previous language</span>
+                </span>
+              )}
+            </div>
             {groundedBadgeText && (
               <div
                 role="status"
@@ -152,7 +455,7 @@ export function AnalysisView({
                   verified
                 </span>
                 <span className="font-label text-label-md leading-snug">
-                  Grounded in: {groundedBadgeText}
+                  {tx('ui.groundedInLabel')} {groundedBadgeText}
                 </span>
               </div>
             )}
@@ -162,9 +465,9 @@ export function AnalysisView({
           {analysis.heard_statement && (
             <div className="p-md rounded bg-primary-container/70 border border-primary/15 flex flex-col gap-xs">
               <div className="flex flex-wrap items-center justify-between gap-xs text-label-sm font-label text-on-primary-container/80">
-                <span>Analyzed Intake Summary</span>
+                <span>{tx('ui.analyzedIntakeSummary')}</span>
                 <span>
-                  Detected: {analysis.detected_language}
+                  {tx('ui.detectedLabel')} {analysis.detected_language}
                   {location?.state ? ` · ${location.state}` : ''}
                 </span>
               </div>
@@ -176,15 +479,31 @@ export function AnalysisView({
         </section>
 
         {/* Top Grid: 1. Rights Summary + 2. Evidence Checklist */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch">
+        <section
+          className={`grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch transition-opacity duration-150 ${
+            isTranslatingResult ? 'opacity-70' : 'opacity-100'
+          }`}
+        >
           {/* Card 1: Plain-Language Rights Summary & Applicable Law Mapping */}
           <article className="h-full bg-surface-container-low border border-outline-variant rounded-md p-lg shadow-sm flex flex-col justify-between gap-md">
             <div className="flex flex-col gap-md">
               <header className="flex items-center justify-between gap-sm">
                 <h2 className="font-title text-title-lg text-on-surface">{t.rightsTitle}</h2>
-                <span className="material-symbols-outlined text-[22px] text-verified shrink-0" aria-hidden="true">
-                  gavel
-                </span>
+                {isTranslatingResult ? (
+                  <span
+                    role="status"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm whitespace-nowrap shrink-0"
+                  >
+                    <span className="material-symbols-outlined text-[13px] animate-spin" aria-hidden="true">
+                      progress_activity
+                    </span>
+                    <span>{tx('ui.translatingResults')}</span>
+                  </span>
+                ) : (
+                  <span className="material-symbols-outlined text-[22px] text-verified shrink-0" aria-hidden="true">
+                    gavel
+                  </span>
+                )}
               </header>
               <ul
                 className={`flex flex-col gap-sm font-body text-body-md text-on-surface list-disc pl-5 ${
@@ -221,7 +540,7 @@ export function AnalysisView({
                 <p className="font-body text-body-md text-on-surface-variant">{t.checklistSub}</p>
               </div>
               <span className="font-label text-label-md text-verified tabular-nums shrink-0">
-                {savedCount} / {totalChecklist} saved
+                {savedCount} / {totalChecklist} {tx('ui.savedCountLabel')}
               </span>
             </header>
             <div className="flex flex-col gap-sm">
@@ -243,8 +562,23 @@ export function AnalysisView({
           </article>
         </section>
 
+        {/* Clear Bridge CTA from Step 2 (Summary / Checklist) to Step 3 (Draft & Export) */}
+        <div className="flex justify-center sm:justify-end">
+          <button
+            type="button"
+            onClick={handleJumpToOneTapAction}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-primary text-on-primary font-label text-sm hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 shadow-sm transition-colors cursor-pointer"
+          >
+            <span>{tx('ui.continueToAction')}</span>
+          </button>
+        </div>
+
         {/* Bottom Grid: 3. Escalation Path + 4. Action Outputs */}
-        <section className="grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch">
+        <section
+          className={`grid grid-cols-1 md:grid-cols-2 gap-lg items-stretch transition-opacity duration-150 ${
+            isTranslatingResult ? 'opacity-70' : 'opacity-100'
+          }`}
+        >
           {/* Card 3: Escalation Path */}
           <article className="h-full bg-surface-container-low border border-outline-variant rounded-md p-lg shadow-sm flex flex-col gap-md">
             <header>
@@ -282,7 +616,15 @@ export function AnalysisView({
           </article>
 
           {/* Card 4: Action Outputs */}
-          <article className="h-full bg-surface-container-low border border-outline-variant rounded-md p-lg shadow-sm flex flex-col gap-md">
+          <article
+            ref={actionOutputsRef}
+            id="one-tap-action-outputs"
+            className={`scroll-mt-28 h-full bg-surface-container-low rounded-md p-lg flex flex-col gap-md transition-all duration-300 ${
+              highlightActionOutputs
+                ? 'border border-primary ring-2 ring-primary ring-offset-2 shadow-md'
+                : 'border border-outline-variant shadow-sm'
+            }`}
+          >
             <header className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-sm">
               <h2 className="font-title text-title-lg text-on-surface">{t.outputsTitle}</h2>
               <div
@@ -329,13 +671,13 @@ export function AnalysisView({
                   <thead>
                     <tr className="border-b border-outline-variant text-on-surface-variant">
                       <th className="py-sm pr-sm md:pr-md font-label text-label-md whitespace-nowrap">
-                        Date / Time
+                        {tx('ui.logDateTime')}
                       </th>
                       <th className="py-sm pr-sm md:pr-md font-label text-label-md">
-                        Event Description
+                        {tx('ui.logEventDescription')}
                       </th>
                       <th className="py-sm font-label text-label-md whitespace-nowrap">
-                        Source / Evidence
+                        {tx('ui.logSourceEvidence')}
                       </th>
                     </tr>
                   </thead>
@@ -373,7 +715,7 @@ export function AnalysisView({
               >
                 <div className="flex flex-wrap items-center justify-between gap-sm">
                   <span className="font-label text-label-md text-on-surface-variant">
-                    Letter Language:
+                    {tx('letter_language_label')}
                   </span>
                   <div className="inline-flex p-xs rounded-full bg-surface-container border border-outline-variant gap-xs">
                     <button
@@ -389,7 +731,7 @@ export function AnalysisView({
                     </button>
                     <button
                       type="button"
-                      onClick={() => setDraftMode('vernacular')}
+                      onClick={handleSelectVernacularDraft}
                       className={`px-sm md:px-md py-xs rounded-full font-vernacular text-label-sm cursor-pointer transition-colors ${
                         draftMode === 'vernacular'
                           ? 'bg-primary text-on-primary'
@@ -401,15 +743,62 @@ export function AnalysisView({
                   </div>
                 </div>
                 <div
-                  className={`p-md rounded bg-surface border border-outline-variant font-body text-body-md text-on-surface space-y-sm ${
+                  className={`p-md rounded bg-surface border border-outline-variant font-body text-body-md text-on-surface space-y-sm min-h-[160px] ${
                     draftMode === 'vernacular' ? 'font-vernacular' : ''
                   }`}
                 >
-                  <p className="font-title text-title-md">{activeLetter.to}</p>
-                  <p className="font-medium">{activeLetter.subject}</p>
-                  {activeLetter.body.map((paragraph, idx) => (
-                    <p key={idx}>{paragraph}</p>
-                  ))}
+                  {activeLetter ? (
+                    <>
+                      <p className="font-title text-title-md">{activeLetter.to}</p>
+                      <p className="font-medium">{activeLetter.subject}</p>
+                      {activeLetter.body.map((paragraph, idx) => (
+                        <p key={idx}>{paragraph}</p>
+                      ))}
+                    </>
+                  ) : activeLetterError ? (
+                    <div
+                      role="alert"
+                      className="flex flex-col items-start gap-sm py-md text-emergency"
+                    >
+                      <div className="flex items-start gap-xs">
+                        <span
+                          className="material-symbols-outlined text-[18px] shrink-0 mt-0.5"
+                          aria-hidden="true"
+                        >
+                          error
+                        </span>
+                        <p className="font-body text-body-md">
+                          {tx('ui.letterTranslateError')}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleRetryLetterTranslation}
+                        className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-primary text-on-primary font-label text-label-sm hover:opacity-90 cursor-pointer"
+                      >
+                        <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                          refresh
+                        </span>
+                        <span>{tx('ui.retryBtn')}</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="flex items-center gap-sm py-lg text-on-surface-variant"
+                    >
+                      <span
+                        className="material-symbols-outlined text-[18px] text-primary animate-spin shrink-0"
+                        aria-hidden="true"
+                      >
+                        progress_activity
+                      </span>
+                      <span className="font-label text-label-md">
+                        {tx('ui.translatingLetter')}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -417,20 +806,22 @@ export function AnalysisView({
         </section>
 
         {/* Location-Based Free Legal Aid & Pro-Bono Advocate Directory */}
-        <LegalAidDirectoryCard stateName={location?.state} />
+        <LegalAidDirectoryCard stateName={location?.state} langCode={selectedLanguage.code} />
 
         {/* Grounded Quick Legal Rights & FAQs */}
-        <FaqDrawer langCode={selectedLanguage.code} stateName={location?.state} />
+        <div className="mb-4">
+          <FaqDrawer langCode={selectedLanguage.code} stateName={location?.state} />
+        </div>
       </main>
 
       {/* Floating Bottom Export Bar (Step 3) */}
-      <footer className="fixed bottom-0 inset-x-0 z-30 bg-surface-container-low border-t border-outline-variant px-md md:px-xl py-sm shadow-sm">
+      <footer className="fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-sm shadow-lg px-4 md:px-6 py-3">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-xs sm:gap-sm">
           <div className="flex flex-1 md:flex-none items-center gap-xs sm:gap-sm">
             <button
               type="button"
               onClick={handleDownloadPdf}
-              className="flex-1 md:flex-none inline-flex items-center justify-center gap-xs min-h-[44px] px-md md:px-lg py-sm rounded bg-primary text-on-primary font-label text-label-md md:text-label-lg hover:opacity-90 whitespace-nowrap cursor-pointer"
+              className="flex-1 md:flex-none inline-flex items-center justify-center gap-xs min-h-[40px] sm:min-h-[42px] px-md md:px-lg py-2 rounded bg-primary text-on-primary font-label text-label-md md:text-label-lg hover:opacity-90 whitespace-nowrap cursor-pointer"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 download
@@ -440,7 +831,7 @@ export function AnalysisView({
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center justify-center gap-xs min-h-[44px] px-md md:px-lg py-sm rounded bg-surface-container-low border border-outline-variant text-on-surface font-label text-label-md md:text-label-lg hover:bg-surface-container whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center justify-center gap-xs min-h-[40px] sm:min-h-[42px] px-md md:px-lg py-2 rounded bg-surface-container-low border border-outline-variant text-on-surface font-label text-label-md md:text-label-lg hover:bg-surface-container whitespace-nowrap cursor-pointer"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 {copied ? 'check' : 'content_copy'}
@@ -453,7 +844,7 @@ export function AnalysisView({
               onClick={handleDownloadText}
               aria-label="Download plain text summary"
               title="Download .txt"
-              className="hidden sm:inline-flex items-center justify-center w-[44px] h-[44px] rounded bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container cursor-pointer"
+              className="hidden sm:inline-flex items-center justify-center w-[42px] h-[42px] rounded bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-container cursor-pointer"
             >
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 description
@@ -463,7 +854,7 @@ export function AnalysisView({
           <button
             type="button"
             onClick={onStartNewCase}
-            className="inline-flex items-center justify-center min-h-[44px] px-sm md:px-md py-sm rounded bg-transparent text-on-surface-variant font-label text-label-md md:text-label-lg hover:bg-surface-container hover:text-on-surface whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center justify-center min-h-[40px] sm:min-h-[42px] px-sm md:px-md py-2 rounded bg-transparent text-on-surface-variant font-label text-label-md md:text-label-lg hover:bg-surface-container hover:text-on-surface whitespace-nowrap cursor-pointer"
           >
             <span className="hidden sm:inline">{t.startNew}</span>
             <span className="sm:hidden">New Case</span>

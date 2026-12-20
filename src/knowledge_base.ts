@@ -20,8 +20,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CONFIG } from './config';
-import { logFunctionCall, logInfo } from './logger';
+import { CONFIG } from './config.ts';
+import { logFunctionCall, logInfo } from './logger.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

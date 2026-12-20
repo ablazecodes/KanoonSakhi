@@ -16,13 +16,13 @@
  */
 
 import { GoogleGenAI } from '@google/genai';
-import { CONFIG } from './config';
+import { CONFIG } from './config.ts';
 import {
   logFunctionCall,
   logGeminiRequest,
   logGeminiResponse,
   logInfo,
-} from './logger';
+} from './logger.ts';
 
 /**
  * Multimodal content block passed into the Interactions API `input` array.
@@ -41,6 +41,7 @@ export interface StructuredMultimodalParams {
   inputBlocks: GeminiInputBlock[];
   responseSchema: Record<string, unknown>;
   modelOverride?: string;
+  thinkingLevelOverride?: 'minimal' | 'low' | 'medium' | 'high';
 }
 
 /**
@@ -147,7 +148,7 @@ export async function generateStructuredMultimodalJson<T>(
 ): Promise<T> {
   const model = params.modelOverride || CONFIG.models.primary;
   const generationConfig = {
-    thinking_level: CONFIG.models.thinkingLevel,
+    thinking_level: params.thinkingLevelOverride || CONFIG.models.thinkingLevel,
   };
 
   logFunctionCall('gemini_client.generateStructuredMultimodalJson', {
