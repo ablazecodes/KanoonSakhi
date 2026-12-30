@@ -20,7 +20,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { analyzeWorkplaceCase } from './src/case_analyzer.ts';
-import { CONFIG } from './src/config.ts';
+import { CONFIG, UI_STRINGS_EN } from './src/config.ts';
 import {
   formatGeminiError,
   generateStructuredMultimodalJson,
@@ -96,9 +96,9 @@ const uiTranslationCache = new Map<string, Record<string, string>>();
  * using the fast `CONFIG.models.translationModel` (`gemini-3.5-flash-lite`)
  * with `thinking_level: "minimal"` (no thinking on flash-lite).
  *
- * Accepts either:
- * - Fast batch payload: `{ targetLanguageCode, targetLanguageLabel, batch, keys, values }`
- * - Backward-compatible map payload: `{ targetLanguageCode, targetLanguageLabel, sourceStrings }`
+ * Accepts `{ targetLanguageCode, batch, keys }`. The result is cached and shared
+ * by every visitor, so the English text and language name always come from
+ * `config.ts` and any client-supplied text is ignored.
  *
  * Sends only the ordered `string[]` values to Gemini (never asking it to echo
  * back JSON key names), validates the returned array, maps items back to
@@ -106,30 +106,25 @@ const uiTranslationCache = new Map<string, Record<string, string>>();
  * `{ translations, values: translatedArray, batch, model, durationMs }`.
  */
 app.post(CONFIG.api.translateUiEndpoint, async (req: Request, res: Response) => {
-  const { targetLanguageCode, targetLanguageLabel, batch, keys: rawKeys, values: rawValues, sourceStrings } =
-    (req.body ?? {}) as {
-      targetLanguageCode?: string;
-      targetLanguageLabel?: string;
-      batch?: 'priority' | 'background' | 'full';
-      keys?: string[];
-      values?: string[];
-      sourceStrings?: Record<string, string>;
-    };
+  const { targetLanguageCode, batch, keys: rawKeys } = (req.body ?? {}) as {
+    targetLanguageCode?: unknown;
+    batch?: unknown;
+    keys?: unknown;
+  };
 
-  const code = (targetLanguageCode || '').trim().toLowerCase();
-  const label = (targetLanguageLabel || code).trim();
-  const batchName = batch || 'full';
+  const requestedCode =
+    typeof targetLanguageCode === 'string' ? targetLanguageCode.trim().toLowerCase() : '';
+  const language = CONFIG.supportedLanguages.find((l) => l.code.toLowerCase() === requestedCode);
+  const code = language?.code.toLowerCase() ?? '';
+  const label = language?.label ?? '';
+  const batchName = batch === 'priority' || batch === 'background' ? batch : 'full';
 
-  let keys: string[] = [];
-  let values: string[] = [];
-
-  if (Array.isArray(rawKeys) && Array.isArray(rawValues)) {
-    keys = rawKeys;
-    values = rawValues;
-  } else if (sourceStrings && typeof sourceStrings === 'object') {
-    keys = Object.keys(sourceStrings).filter((k) => typeof sourceStrings[k] === 'string');
-    values = keys.map((k) => sourceStrings[k]);
-  }
+  const sourceStrings: Record<string, string> = UI_STRINGS_EN;
+  const keys: string[] = Array.isArray(rawKeys) ? [...new Set(rawKeys)] : [];
+  const keysAreValid = keys.every(
+    (k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(sourceStrings, k)
+  );
+  const values = keysAreValid ? keys.map((k) => sourceStrings[k]) : [];
 
   logFunctionCall('server.POST_translate_ui', {
     code,
@@ -141,15 +136,11 @@ app.post(CONFIG.api.translateUiEndpoint, async (req: Request, res: Response) => 
 
   try {
     if (!code) {
-      res.status(400).json({ error: 'Missing targetLanguageCode.' });
+      res.status(400).json({ error: 'Unsupported targetLanguageCode.' });
       return;
     }
-    if (values.length === 0 || keys.length !== values.length) {
-      res.status(400).json({ error: 'keys and values must be non-empty arrays of equal length.' });
-      return;
-    }
-    if (keys.some((k) => typeof k !== 'string') || values.some((v) => typeof v !== 'string')) {
-      res.status(400).json({ error: 'All keys and values must be strings.' });
+    if (keys.length === 0 || !keysAreValid) {
+      res.status(400).json({ error: 'keys must be a non-empty array of known UI string keys.' });
       return;
     }
 
@@ -242,7 +233,7 @@ app.post(CONFIG.api.translateUiEndpoint, async (req: Request, res: Response) => 
 
     // Only persist complete, length-matched batches to avoid poisoning the server cache.
     if (translatedArray.length === values.length) {
-      uiTranslationCache.set(code, { ...existingCache, ...mapped });
+      uiTranslationCache.set(code, { ...uiTranslationCache.get(code), ...mapped });
     }
 
     logInfo('server.POST_translate_ui', 'batch_complete', {
