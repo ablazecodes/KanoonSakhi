@@ -176,22 +176,115 @@ export function downloadPlainTextFile(
   URL.revokeObjectURL(url);
 }
 
+// Any letter jsPDF's built-in Helvetica path would drop (Indic, Arabic, CJK, accented Latin).
+const NEEDS_BROWSER_TEXT = /[\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u1FFF\u2C00-\uD7FF\uF900-\uFDFF\uFE70-\uFEFF]/;
+
+/**
+ * Renders plain text to PDF pages through a canvas. The browser does the text
+ * shaping, so Indian scripts come out as they do on screen. jsPDF cannot shape
+ * them itself. Text in these PDFs is an image, so it is not selectable.
+ *
+ * @param text - Full document text, one paragraph per line.
+ */
+function savePlanTextAsPdf(text: string): void {
+  const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
+  const width = doc.internal.pageSize.getWidth();
+  const height = doc.internal.pageSize.getHeight();
+  const scale = 2;
+  const margin = 44;
+  const lineHeight = 17;
+  const maxWidth = width - margin * 2;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(width * scale);
+  canvas.height = Math.round(height * scale);
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas is not available for PDF export.');
+  const ctx = context;
+  ctx.scale(scale, scale);
+  ctx.textBaseline = 'alphabetic';
+
+  let y = margin;
+  const clearPage = () => {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, width, height);
+    y = margin;
+  };
+  const flushPage = () => {
+    doc.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, width, height, undefined, 'FAST');
+  };
+
+  const wrap = (paragraph: string): string[] => {
+    const lines: string[] = [];
+    let line = '';
+    for (const word of paragraph.split(/(?<=\s)/)) {
+      if (ctx.measureText((line + word).trimEnd()).width <= maxWidth) {
+        line += word;
+        continue;
+      }
+      if (line) lines.push(line.trimEnd());
+      line = '';
+      // Words wider than the page (or scripts without spaces) break between graphemes.
+      for (const { segment } of new Intl.Segmenter().segment(word)) {
+        if (line && ctx.measureText(line + segment).width > maxWidth) {
+          lines.push(line);
+          line = '';
+        }
+        line += segment;
+      }
+    }
+    lines.push(line.trimEnd());
+    return lines;
+  };
+
+  clearPage();
+  text.split('\n').forEach((paragraph, index) => {
+    const isHeading = index === 0 || /^(\d\. )?[A-Z][A-Z &()-]{8,}/.test(paragraph);
+    ctx.font = `${isHeading ? 'bold ' : ''}${index === 0 ? 14 : 11}px Inter, "Noto Sans Devanagari", sans-serif`;
+    const isRtl = /^[^\p{L}]*[\u0590-\u08FF]/u.test(paragraph);
+    ctx.direction = isRtl ? 'rtl' : 'ltr';
+    ctx.textAlign = isRtl ? 'right' : 'left';
+    for (const line of wrap(paragraph)) {
+      if (y + lineHeight > height - margin) {
+        flushPage();
+        doc.addPage();
+        clearPage();
+      }
+      y += lineHeight;
+      ctx.fillStyle = '#1E2A4A';
+      ctx.fillText(line, isRtl ? width - margin : margin, y);
+    }
+  });
+  flushPage();
+  doc.save('KanoonSakhi_Legal_Action_Plan.pdf');
+}
+
 /**
  * Generates and downloads a formatted multi-page PDF of the grounded legal
  * action plan using `jsPDF`.
  *
  * @param analysis - Grounded legal analysis object.
  * @param location - Optional detected Indian state context.
+ * @param draftMode - Which formal draft letter language to include.
+ * @param letterOverride - Letter currently shown on screen, when available.
  */
 export function exportActionPlanPdf(
   analysis: LegalAnalysis,
-  location?: LocationContext | null
+  location?: LocationContext | null,
+  draftMode: DraftLanguageMode = 'english',
+  letterOverride?: DraftLetterVersion | null
 ): void {
   logFunctionCall('export_service.exportActionPlanPdf', {
     title: analysis.title,
     state: location?.state,
     distressDetected: analysis.distress_detected,
   });
+
+  const planText = buildActionPlanText(analysis, draftMode, location, letterOverride);
+  if (NEEDS_BROWSER_TEXT.test(planText)) {
+    savePlanTextAsPdf(planText);
+    return;
+  }
 
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -353,8 +446,8 @@ export function exportActionPlanPdf(
   });
   y += 8;
 
-  addSectionHeading('5. Formal Draft Letter (English)');
-  const letter = getFormattedDraftLetter(analysis, 'english');
+  const letter = letterOverride || getFormattedDraftLetter(analysis, draftMode);
+  addSectionHeading(`5. Formal Draft Letter (${letter.language_label || 'English'})`);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
   doc.setTextColor(30, 42, 74);
