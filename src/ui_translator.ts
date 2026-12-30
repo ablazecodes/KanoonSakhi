@@ -382,8 +382,6 @@ async function fetchTranslationBatch(
   const existingFlight = inFlightBatches.get(flightKey);
   if (existingFlight) return existingFlight;
 
-  const orderedValues = keys.map((key) => UI_STRINGS_EN[key]);
-
   logFunctionCall('ui_translator.fetchTranslationBatch', {
     code: langCode,
     label: langLabel,
@@ -405,10 +403,8 @@ async function fetchTranslationBatch(
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           targetLanguageCode: langCode,
-          targetLanguageLabel: langLabel,
           batch,
           keys,
-          values: orderedValues,
         }),
       });
 

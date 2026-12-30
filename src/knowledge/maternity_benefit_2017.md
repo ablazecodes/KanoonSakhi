@@ -7,7 +7,9 @@
   related dismissal, return-to-work accommodations, and gig vs formal eligibility.
 -->
 
-# Maternity Benefit Act, 1961 & Maternity Benefit (Amendment) Act, 2017
+# Maternity Benefit (Code on Social Security, 2020, Chapter VI; earlier the Maternity Benefit Act, 1961)
+
+**Current law:** The Maternity Benefit Act, 1961 (including its 2017 amendment) was repealed with effect from **21 November 2025**. Maternity benefit is now governed by **Chapter VI of the Code on Social Security, 2020**. Cite the Code for current matters. For events before 21 November 2025, the 1961 Act may still be relevant, so suggest confirming with legal aid.
 
 ## 1. Eligibility & Coverage
 Applies to every establishment employing **10 or more persons** (including factories, mines, shops, offices, and notified establishments).
@@ -17,7 +19,7 @@ Applies to every establishment employing **10 or more persons** (including facto
 ## 2. Paid Maternity Leave Entitlement
 - **First two surviving children:** Up to **26 weeks** of paid maternity leave (up to **8 weeks** may be taken before the expected delivery date).
 - **Third child and onwards:** Up to **12 weeks** of paid maternity leave (up to **6 weeks** before expected delivery).
-- **Adoptive mothers & commissioning mothers:** **12 weeks** of paid leave for a woman who legally adopts a child below 3 months old, or a commissioning mother, from the date the child is handed over.
+- **Adoptive mothers & commissioning mothers:** **12 weeks** of paid leave from the date the child is handed over. For adoptive mothers this applies **whatever the age of the child**: the Supreme Court struck down the earlier "below 3 months" limit on 17 March 2026 (*Hamsaanandini Nanduri v. Union of India*).
 - **Miscarriage / medical termination:** **6 weeks** of paid leave immediately following miscarriage or medical termination of pregnancy (subject to proof).
 - **Illness arising out of pregnancy/delivery:** Additional paid leave of up to **1 month** upon medical proof.
 
@@ -39,4 +41,4 @@ Where the **nature of work assigned to a woman is such that she may work from ho
 ## 7. Notice & Escalation Steps
 - Give written notice (email or letter) stating the date from which leave will start and attaching medical confirmation of pregnancy/expected delivery date.
 - Request written confirmation of approval.
-- If HR denies leave, threatens termination, or withholds pay, preserve all emails/WhatsApp messages and escalate to the **Inspector / Labour Commissioner** under the Maternity Benefit Act in your state or district.
+- If HR denies leave, threatens termination, or withholds pay, preserve all emails/WhatsApp messages and escalate to the **Inspector / Labour Commissioner** under the Code on Social Security, 2020 in your state or district.

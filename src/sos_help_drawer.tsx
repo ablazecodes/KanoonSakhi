@@ -58,6 +58,8 @@ export function buildSosMessage(
       lines.push(
         `${t.sos.messageTemplate.approxLocationPrefix} https://maps.google.com/?q=${location.latitude},${location.longitude}`
       );
+    } else {
+      lines.push(t.sos.messageTemplate.missingLocationLine);
     }
   } else {
     lines.push(t.sos.messageTemplate.missingLocationLine);
@@ -124,7 +126,7 @@ export function SosHelpModal({
     onOpenLegalAid();
   };
 
-  const copyDescription = location
+  const copyDescription = location && location.latitude !== null
     ? t.sos.copySectionWithLocation.replace('{state}', location.state)
     : t.sos.copySectionNoLocation;
 

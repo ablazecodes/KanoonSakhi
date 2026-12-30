@@ -247,17 +247,11 @@ export function buildManualLocationContext(selectedState: string): LocationConte
     options.find((opt) => opt.value === selectedState) ||
     options[options.length - 1];
 
-  const ruleLookup =
-    MANUAL_STATE_ORDER.find((entry) => entry.value === matched.value)?.lookupState ||
-    'India (Default Region)';
-  const rule = CONFIG.stateLanguageMap.find((r) => r.state === ruleLookup);
-
-  const latitude = rule ? Number(((rule.latMin + rule.latMax) / 2).toFixed(4)) : 20.5937;
-  const longitude = rule ? Number(((rule.lngMin + rule.lngMax) / 2).toFixed(4)) : 78.9629;
-
+  // A picked state is not a position. Never invent coordinates here, because the
+  // SOS message shares them with family as the user's location.
   const context: LocationContext = {
-    latitude,
-    longitude,
+    latitude: null,
+    longitude: null,
     state: matched.value === 'Other' ? 'India (Default Region)' : matched.value,
     recommendedLangCode: matched.recommendedLangCode,
     recommendedLangLabel: matched.recommendedLangLabel,

@@ -369,7 +369,7 @@ export function AnalysisView({
 
   const handleDownloadPdf = () => {
     logFunctionCall('AnalysisView.handleDownloadPdf', {});
-    exportActionPlanPdf(analysis, location);
+    exportActionPlanPdf(analysis, location, draftMode, activeLetter);
   };
 
   return (

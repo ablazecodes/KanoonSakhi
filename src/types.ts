@@ -29,8 +29,9 @@ export interface SelectedLanguage {
  * Geolocation state resolved at the mandatory first-screen gate.
  */
 export interface LocationContext {
-  latitude: number;
-  longitude: number;
+  /** GPS coordinates, or `null` when the state was picked manually. */
+  latitude: number | null;
+  longitude: number | null;
   state: string;
   recommendedLangCode: string;
   recommendedLangLabel: string;
