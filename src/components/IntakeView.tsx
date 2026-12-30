@@ -105,6 +105,29 @@ export function IntakeView({
     }
   };
 
+  // Reads only refs, so the recording timer can call it without a stale `isRecording`.
+  const stopRecording = async () => {
+    const session = sessionRef.current;
+    if (!session) return;
+    sessionRef.current = null;
+    stopTimer();
+    setIsRecording(false);
+    try {
+      const audioPayload = await session.stop();
+      if (audioPayload) {
+        onRecordedAudioChange(audioPayload);
+        setSeconds(audioPayload.durationSeconds);
+        setRecStatus(t.voiceReady);
+      } else {
+        setRecStatus(t.tapToSpeak);
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unable to save recorded audio.';
+      setLocalError(msg);
+      setRecStatus(t.tapToSpeak);
+    }
+  };
+
   const handleToggleRecording = async () => {
     logFunctionCall('IntakeView.handleToggleRecording', { isRecording });
     if (isAnalyzing) return;
@@ -112,23 +135,7 @@ export function IntakeView({
     onClearError();
 
     if (isRecording) {
-      stopTimer();
-      setIsRecording(false);
-      try {
-        const audioPayload = await sessionRef.current?.stop();
-        sessionRef.current = null;
-        if (audioPayload) {
-          onRecordedAudioChange(audioPayload);
-          setSeconds(audioPayload.durationSeconds);
-          setRecStatus(t.voiceReady);
-        } else {
-          setRecStatus(t.tapToSpeak);
-        }
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : 'Unable to save recorded audio.';
-        setLocalError(msg);
-        setRecStatus(t.tapToSpeak);
-      }
+      await stopRecording();
       return;
     }
 
@@ -140,14 +147,13 @@ export function IntakeView({
       setRecStatus(t.listening);
       onRecordedAudioChange(null);
 
+      let elapsed = 0;
       timerRef.current = window.setInterval(() => {
-        setSeconds((prev) => {
-          const next = prev + 1;
-          if (next >= CONFIG.media.maxRecordingSeconds) {
-            void handleToggleRecording();
-          }
-          return next;
-        });
+        elapsed += 1;
+        setSeconds(elapsed);
+        if (elapsed >= CONFIG.media.maxRecordingSeconds) {
+          void stopRecording();
+        }
       }, 1000);
     } catch (err) {
       const message =
