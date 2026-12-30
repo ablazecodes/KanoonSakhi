@@ -31,8 +31,14 @@ export function detectDistressSignals(text: string): boolean {
     textLength: text?.length || 0,
   });
   if (!text || !text.trim()) return false;
-  const lower = text.toLowerCase();
-  return CONFIG.distressKeywords.some((keyword) => lower.includes(keyword.toLowerCase()));
+  const lower = text.toLowerCase().normalize('NFC');
+  return CONFIG.distressKeywords.some((raw) => {
+    const keyword = raw.toLowerCase().normalize('NFC');
+    // Latin keywords must start a word, so "rapist" does not match "therapist".
+    return /^[a-z]/.test(keyword)
+      ? new RegExp(`(?:^|[^a-z])${keyword}`).test(lower)
+      : lower.includes(keyword);
+  });
 }
 
 /**
